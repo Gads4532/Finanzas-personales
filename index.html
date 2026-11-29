@@ -407,6 +407,7 @@
     </div>
     <button class="global" id="global" aria-label="Tasa del dólar"></button>
   </header>
+  <div id="aviso-compras" class="compare" role="status" hidden></div>
   <div id="view-inicio"></div>
   <div id="view-movs" hidden></div>
   <div id="view-pres" hidden></div>
@@ -443,7 +444,7 @@
 
 <script>
 const KEY = 'finanzas-v1';
-const APP_VERSION = '1.10.2';
+const APP_VERSION = '1.11.0';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -533,6 +534,7 @@ function normalize(s) {
   s.cuentas ||= []; s.movs ||= []; s.metas ||= []; s.programados ||= []; s.presupuestos ||= {};
   for (const p of s.programados) p.tipo ||= 'gasto';   // desde 1.8.0 también hay ingresos periódicos
   s.categorias ||= structuredClone(DEFAULT_CATS); s.esperado ||= {};
+  s.limitesGasto ||= {}; s.previstos ||= [];
   s.tasa ||= {}; for (const k of ['bcv', 'usdt', 'eur']) s.tasa[k] ||= 0;
   if (!['bcv', 'usdt'].includes(s.tasa.uso)) s.tasa.uso = 'bcv';   // el paralelo se quitó en 1.7.0
   s.tasa.uso ||= 'bcv'; s.tasa.fecha ||= ''; s.tasa.prev ||= {}; s.tasa.hora ||= 0; s.tasa.at ||= {};
@@ -792,7 +794,14 @@ const longDate = day => parseDay(day).toLocaleDateString('es', { weekday: 'long'
 // ---------- Cálculos
 const cuenta = id => state.cuentas.find(c => c.id === id);
 const categoria = id => state.categorias.find(c => c.id === id) || { id, nombre: 'Sin categoría', icono: 'punto', color: '' };
-const meta = id => state.metas.find(m => m.id === id);
+const reserva = c => ({ ...c, id: 'categoria-' + c.id, esReserva: true });
+const meta = id => {
+  if (id?.startsWith('categoria-')) {
+    const c = state.categorias.find(c => 'categoria-' + c.id === id);
+    if (c) return reserva(c);
+  }
+  return state.metas.find(m => m.id === id);
+};
 const rate = () => state.tasa[state.tasa.uso] || state.tasa.bcv || state.tasa.usdt || 0;
 const USO = { bcv: 'BCV', usdt: 'USDT' };
 // USD y USDT van 1 a 1; los bolívares, con la tasa guardada en el movimiento (o la de hoy).
@@ -989,7 +998,7 @@ function renderInicio() {
   const qa = (act, ic, label, main = false) => `<button class="${main ? 'main' : ''}" data-act="${act}"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${main ? 2.2 : 1.7}" stroke-linecap="round" stroke-linejoin="round">${ICO[ic]}</svg></i>${label}</button>`;
   $('#view-inicio').innerHTML = `
     <div class="hero">
-      <div class="hero-top"><div class="hero-label">Saldo total</div><button class="curpill" data-act="flip">${badge(state.verEn, 'sm')} ${state.verEn === 'VES' ? 'Bs' : 'USD'} ▾</button></div>
+      <div class="hero-top"><div class="hero-label">Saldo disponible</div><button class="curpill" data-act="flip">${badge(state.verEn, 'sm')} ${state.verEn === 'VES' ? 'Bs' : 'USD'} ▾</button></div>
       <div class="hero-total${prev !== undefined && +prev !== Math.round(total * 100) ? ' bump' : ''}" data-v="${Math.round(total * 100)}">${view$(total)}${varPct !== null ? `<span class="pill${varPct < 0 ? ' neg' : ''}" title="Variación del saldo en el mes: ingresos menos gastos frente al saldo con que empezó el mes">${varPct < 0 ? '−' : '+'}${pctTxt(Math.abs(varPct), false, 0)} este mes</span>` : ''}</div>
       <div class="hero-alt">${alt ? '≈ ' + alt : ''}</div>
     </div>
@@ -1280,6 +1289,9 @@ function renderPres() {
     ${gas ? (() => { const cats = Object.entries(spent).sort((a, b) => b[1] - a[1]); return `<div class="segbar">${cats.map(([id, v]) => `<i style="width:${v / gas * 100}%;background:${categoria(id).color || 'var(--text)'}"></i>`).join('')}</div>
       <div class="seglegend">${cats.slice(0, 6).map(([id, v]) => `<span><i style="background:${categoria(id).color || 'var(--text)'}"></i>${esc(categoria(id).nombre)} ${Math.round(v / gas * 100)}%</span>`).join('')}</div>`; })() : ''}
     ${esperado && limites ? `<p class="compare">${esperado >= limites ? `Por asignar: <b>${view$(esperado - limites)}</b>.` : `El gasto previsto supera los ingresos esperados en <b>${view$(limites - esperado)}</b>.`}</p>` : ''}
+    ${limitesHTML()}
+    <h2 class="sec">Gastos previstos <button class="link" data-act="previsto">+ Nuevo</button></h2>
+    <div class="list">${[...state.previstos].sort((a,b) => a.fecha.localeCompare(b.fecha)).map(p => `<section class="item"><div class="row"><span class="dot">${icon('carrito')}</span><button class="title" data-act="previsto" data-id="${esc(p.id)}"><div class="name">${esc(p.nombre)}</div><div class="sub">${longDate(p.fecha)}</div></button><span class="amt">${view$(p.monto)}</span></div></section>`).join('') || '<p class="empty">Anota la fecha y el monto de tu próximo gasto.</p>'}</div>
     <h2 class="sec">Ingresos</h2>
     ${block('ingreso')}
     <h2 class="sec">Gastos <button class="link" data-act="new-cat">+ Categoría</button></h2>
@@ -1371,6 +1383,20 @@ function ringSVG(pct) {
   return `<svg class="prog" viewBox="0 0 40 40"><circle r="${r}" cx="20" cy="20" fill="none" stroke="var(--empty)" stroke-width="1.8"/>
     <circle r="${r}" cx="20" cy="20" fill="none" stroke="var(--c)" stroke-width="1.8" stroke-linecap="round" stroke-dasharray="${c * Math.min(pct, 1)} ${c}"/></svg>`;
 }
+const periodosGasto = [['semana', 'Últimos 7 días', 7], ['dosSemanas', 'Últimos 14 días', 14], ['mes', 'Mes actual', 0]];
+function limitesHTML() {
+  const fin = today();
+  const filas = periodosGasto.map(([id, nombre, dias]) => {
+    const limite = state.limitesGasto[id];
+    if (!limite) return '';
+    const inicio = dias ? dayKey(addDays(parseDay(fin), 1 - dias)) : fin.slice(0, 7) + '-01';
+    const gasto = state.movs.filter(m => m.tipo === 'gasto' && m.fecha >= inicio && m.fecha <= fin).reduce((s,m) => s + movUSD(m), 0);
+    const restante = limite - gasto;
+    return `<section class="item"><div class="row"><span class="dot">${icon('diana')}</span><button class="title" data-act="limites"><div class="name">${nombre}</div><div class="sub">${restante < 0 ? 'Exceso de' : 'Quedan'} ${view$(Math.abs(restante))}</div></button><div class="amt${restante < 0 ? ' neg' : ''}">${view$(gasto)}<small>de ${view$(limite)}</small></div></div><div class="bar"><i style="--w:${Math.min(100, gasto / limite * 100)}%"></i></div></section>`;
+  }).join('');
+  return `<h2 class="sec">Límites de gasto <button class="link" data-act="limites">Configurar</button></h2><div class="list">${filas || '<p class="empty">Elige cuánto quieres gastar en 7 días, en 14 días o este mes.</p>'}</div>`;
+}
+
 function renderMetas() {
   const total = state.metas.reduce((s, m) => s + metaSaved(m), 0);
   $('#view-metas').innerHTML = `
@@ -1410,11 +1436,22 @@ function renderMetas() {
         ${detail}
       </section>`;
     }).join('') : '<p class="empty">Defina una meta de ahorro con nombre y monto objetivo.</p>'}</div>
-    <div class="adds"><button class="add" data-act="new-meta">+ Nueva meta</button></div>`;
+    <div class="adds"><button class="add" data-act="new-meta">+ Nueva meta</button></div>
+    <h2 class="sec">Dinero por categoría <button class="link" data-act="elegir-reserva">+ Apartar</button></h2>
+    <div class="list">${state.categorias.filter(c => c.tipo === 'gasto').map(reserva).map(m => {
+      const saldo = metaSaved(m);
+      if (Math.abs(saldo) < .005) return '';
+      return `<section class="item" style="${colorVar(m)}"><div class="row"><span class="dot">${icon(m.icono)}</span><div class="title"><div class="name">${esc(m.nombre)}</div><div class="actions"><button class="link" data-act="aportar" data-id="${esc(m.id)}">Apartar</button><button class="link" data-act="retirar" data-id="${esc(m.id)}">Retirar</button></div></div><div class="amt">${view$(saldo)}</div></div></section>`;
+    }).join('') || '<p class="empty">Elige una categoría y cuánto quieres apartar del saldo disponible.</p>'}</div>`;
 }
 
 function renderAll() {
   renderHeader();
+  const aviso = $('#aviso-compras'), dia = today();
+  const compras = state.movs.filter(m => m.tipo === 'gasto' && m.fecha === dia).length;
+  const proximos = compras >= 2 ? state.previstos.filter(p => p.fecha >= dia).sort((a,b) => a.fecha.localeCompare(b.fecha)) : [];
+  aviso.hidden = !proximos.length;
+  aviso.textContent = proximos.length ? `Hoy llevas ${compras} compras. ${proximos[0].fecha === dia ? 'Hoy' : 'El ' + longDate(proximos[0].fecha)} tienes previsto: ${proximos.filter(p => p.fecha === proximos[0].fecha).map(p => p.nombre + ' (' + view$(p.monto) + ')').join(', ')}. Tenlo presente antes de volver a gastar.` : '';
   ({ inicio: renderInicio, movs: renderMovs, pres: renderPres, metas: renderMetas, ana: renderAna })[view]();
   $('#fab').hidden = !state.cuentas.length;
 }
@@ -1428,6 +1465,9 @@ document.querySelector('main').addEventListener('click', e => {
 });
 function doAct(act, id) {
   switch (act) {
+    case 'limites': openForm('limites'); break;
+    case 'previsto': openForm('previsto', state.previstos.find(p => p.id === id)); break;
+    case 'elegir-reserva': openForm('elegirReserva'); break;
     case 'acc-detail': accountDialog(cuenta(id)); break;
     case 'calc': openForm('tasa'); break;
     case 'pending': pendingDialog(); break;
@@ -1496,6 +1536,9 @@ function addMov(mv) {
   justAdded = mv.id;
   save(); renderAll();
   justAdded = null;
+  if (mv.tipo === 'gasto' && mv.fecha === today() && !$('#aviso-compras').hidden) {
+    requestAnimationFrame(() => $('#aviso-compras').scrollIntoView({ block: 'nearest' }));
+  }
   return mv;
 }
 function removeMov(id) { state.movs = state.movs.filter(m => m.id !== id); save(); renderAll(); }
@@ -1644,6 +1687,42 @@ const actions = (canDelete, label = 'Guardar') => `<div class="dialog-actions">
 const sym = mon => mon === 'VES' ? 'Bs' : mon === 'USDT' ? 'USDT' : '$';
 
 const FORMS = {
+  limites: {
+    html: () => `<h2>Límites de gasto</h2><p class="meta">Escribe los límites en dólares. Deja vacío el periodo que no quieras usar.</p>${periodosGasto.map(([id, nombre]) => `<label for="lim-${id}">${nombre}</label><div class="big-input"><input id="lim-${id}" name="${id}" inputmode="decimal" placeholder="Sin límite" value="${toInput(state.limitesGasto[id])}"><span>$</span></div>`).join('')}${actions(false)}`,
+    save: f => {
+      const limites = {};
+      for (const [id] of periodosGasto) {
+        const campo = f.elements[id];
+        if (!campo.value.trim()) continue;
+        const n = parseAmount(campo.value);
+        if (!Number.isFinite(n) || n <= 0) { toast('Introduce un límite mayor que cero.'); return campo.focus(); }
+        limites[id] = n;
+      }
+      state.limitesGasto = limites; save(); renderAll(); return true;
+    },
+  },
+  previsto: {
+    html: p => `<h2>${p ? 'Editar gasto previsto' : 'Nuevo gasto previsto'}</h2>
+      <label for="prev-nombre">Qué vas a pagar</label><input id="prev-nombre" name="nombre" required placeholder="Salida al cine" value="${esc(p?.nombre)}">
+      <label for="prev-fecha">Fecha</label><input id="prev-fecha" type="date" name="fecha" required value="${esc(p?.fecha || today())}">
+      <label for="prev-monto">Gasto estimado</label><div class="big-input"><input id="prev-monto" name="monto" inputmode="decimal" required placeholder="0,00" value="${toInput(p?.monto)}"><span>$</span></div>${actions(!!p)}`,
+    save: (f,p) => {
+      const nombre = f.elements.nombre.value.trim(), monto = parseAmount(f.elements.monto.value);
+      if (!nombre) return f.elements.nombre.focus();
+      if (!Number.isFinite(monto) || monto <= 0) return f.elements.monto.focus();
+      const datos = { nombre, monto, fecha: f.elements.fecha.value };
+      if (p) Object.assign(p, datos); else state.previstos.push({ id: uid(), ...datos });
+      save(); renderAll(); return true;
+    },
+    remove: p => { state.previstos = state.previstos.filter(x => x.id !== p.id); save(); renderAll(); },
+  },
+  elegirReserva: {
+    html: () => `<h2>Apartar por categoría</h2><label for="res-cat">Categoría</label><select id="res-cat" name="categoria">${state.categorias.filter(c => c.tipo === 'gasto').map(c => `<option value="${esc(c.id)}">${esc(c.nombre)}</option>`).join('')}</select>${actions(false, 'Continuar')}`,
+    save: f => {
+      const destino = reserva(categoria(f.elements.categoria.value));
+      setTimeout(() => openForm('aporte', destino), 0); return true;
+    },
+  },
   mov: {
     html: (mv, o) => {
       const tipo = mv?.tipo || o.tipo || 'gasto';
@@ -1816,6 +1895,7 @@ const FORMS = {
       const other = c.tipo === 'ingreso' ? 'otros-in' : 'otros';
       const fallback = state.categorias.find(x => x.id === other && x.id !== c.id) || state.categorias.find(x => x.tipo === c.tipo && x.id !== c.id);
       state.movs.forEach(m => { if (m.categoria === c.id) m.categoria = fallback.id; });
+      state.movs.forEach(m => { if (m.tipo === 'meta' && m.meta === reserva(c).id) m.meta = reserva(fallback).id; });
       state.programados.forEach(p => { if (p.categoria === c.id) p.categoria = fallback.id; });
       state.categorias = state.categorias.filter(x => x.id !== c.id);
       delete state.presupuestos[c.id]; delete state.esperado[c.id];
@@ -1847,7 +1927,7 @@ const FORMS = {
 
   aporte: {
     html: (m, o) => `<h2>${o.retiro ? 'Retirar de' : 'Aportar a'} ${esc(m.nombre)}</h2>
-      <p class="meta">Llevas <b>${view$(metaSaved(m))}</b> de <b>${view$(m.objetivo)}</b>.</p>
+      <p class="meta">Llevas <b>${view$(metaSaved(m))}</b>${m.esReserva ? ' apartados en esta categoría' : ' de <b>' + view$(m.objetivo) + '</b>'}.</p>
       <label>Monto</label><div class="big-input"><input name="monto" inputmode="decimal" placeholder="0,00" required autocomplete="off"><span id="f-sym"></span></div>
       <div class="hint" id="f-eq"></div>
       <label>${o.retiro ? 'Hacia la cuenta' : 'Desde la cuenta'}</label><select name="cuenta">${accOptions(state.cuentas[0]?.id)}</select>
@@ -1866,6 +1946,12 @@ const FORMS = {
       const n = parseAmount(f.elements.monto.value);
       if (!(n > 0)) return f.elements.monto.focus();
       const before = metaSaved(m);
+      const c = cuenta(f.elements.cuenta.value);
+      if (!c || !Number.isFinite(n)) return;
+      if (c.moneda === 'VES' && !rate()) { $('#f-eq').textContent = 'Configura la tasa de cambio antes de continuar.'; return; }
+      if (o.retiro ? toUSD(n, c.moneda) > before + 0.000001 : n > balance(c) + 0.000001) {
+        $('#f-eq').textContent = o.retiro ? 'El monto supera el dinero apartado.' : 'El monto supera el saldo disponible de la cuenta.'; return;
+      }
       addMov({ tipo: 'meta', meta: m.id, monto: o.retiro ? -n : n, cuenta: f.elements.cuenta.value, fecha: today(), nota: '' });
       if (!o.retiro && before < m.objetivo && metaSaved(m) >= m.objetivo) setTimeout(() => celebrate(m), 300);
       return true;
