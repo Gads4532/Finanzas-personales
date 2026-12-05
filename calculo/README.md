@@ -3,7 +3,16 @@
 Entrenador de razonamiento cuantitativo. Un solo archivo (`index.html`), sin dependencias,
 funciona sin conexión y guarda el progreso en el teléfono.
 
-**Pista principal: Razonar.** Situaciones reales con una conclusión. En cada una se responde en
+**Taller libre de precálculo.** Es la pantalla de inicio. Elige cualquiera de las 31 técnicas o mezcla temas, en dificultad Difícil o Experto. Los ejercicios se generan en cada partida. Puedes consultar los ejemplos resueltos de cada técnica o usar la pizarra táctil para hacer cuentas.
+
+- **Práctica libre** permite resolver ejercicios hasta terminar la ronda.
+- **Contrarreloj** da 90 segundos para conseguir puntos.
+- **Precisión** propone cinco ejercicios y premia los aciertos consecutivos.
+- **Detecta el error** presenta cinco soluciones para juzgar y explica cada respuesta.
+
+Los XP se guardan al responder. Al terminar la ronda se registra la mejor puntuación por modo, tema y dificultad.
+
+**Razonar.** Situaciones reales con una conclusión. En cada una se responde en
 dos capas (¿se sostiene? y ¿qué regla está en juego?) y se declara la confianza (50/65/80/95%).
 La regla vale 75 puntos y la conclusión 25. La confianza se puntúa con Brier y alimenta una
 curva propia de calibración. Cada corrección nombra la regla, explica en tres líneas por qué

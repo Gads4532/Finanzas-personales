@@ -279,6 +279,16 @@
   .prep-input { display: flex; gap: 8px; }
   #prepAnswer { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
   #prepSign { min-width: 48px; }
+  .workshop-options, .workshop-modes { display: grid; gap: 10px; }
+  .workshop-options label { display: grid; gap: 4px; font-weight: 600; }
+  .workshop-options select, .workshop-modes button { width: 100%; min-width: 0; font: inherit; color: var(--text); background: var(--soft); padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+  .workshop-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workshop-modes button { text-align: left; }
+  .workshop-modes span { display: block; color: var(--muted); font-size: .9rem; margin-top: 6px; }
+  .work-hud { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .work-question { font-size: 1.25rem; line-height: 1.45; }
+  #workGuide details details { margin-left: 12px; }
+  #workFeedback { margin-top: 18px; }
 </style>
 </head>
 <body>
@@ -356,7 +366,7 @@
 <nav class="tabs" aria-label="Secciones">
   <button data-tab="reason" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01"/></svg>Razonar</button>
   <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Cálculo</button>
-  <button data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5zM12 6v13.5"/></svg>Lecciones</button>
+  <button data-tab="learn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5zM12 6v13.5"/></svg>Taller</button>
   <button data-tab="stats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 20V11M12 20V5M19 20v-6"/></svg>Progreso</button>
   <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>Más</button>
 </nav>
@@ -421,7 +431,7 @@
 
 <script>
 'use strict';
-const APP_VERSION = '2.1.0'; // súbela en cada cambio: así los teléfonos detectan la versión nueva
+const APP_VERSION = '2.2.0'; // súbela en cada cambio: así los teléfonos detectan la versión nueva
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -1216,7 +1226,7 @@ function calibrationSvg(buckets) {
 
 /* ================= Estado guardado ================= */
 const KEY = 'cuanti.v1';
-const blank = () => ({ v: 2, prep: {}, topics: {}, days: {}, sessions: [], best: {}, lessons: {}, goal: 40, fmt: 'sprint', diff: 'auto',
+const blank = () => ({ v: 2, workshop: { xp: 0, best: {} }, prep: {}, topics: {}, days: {}, sessions: [], best: {}, lessons: {}, goal: 40, fmt: 'sprint', diff: 'auto',
   razon: { seen: {}, lastVar: {}, log: [], sessions: [] }, warm: { n: 0, ok: 0, ms: 0, sessions: [] }, archive: { topics: {}, best: {}, notes: [] } });
 /* Migración v1 → v2: nada se borra. Lo de la pista de cálculo sigue donde estaba; lo que ya no encaja
    (series, la marca del Desafío total que incluía series) pasa al archivo, visible en Más → Tus datos.
@@ -2023,69 +2033,298 @@ const PREP = [
   }
 ];
 
+// Cada familia devuelve el enunciado, la solución exacta, un error plausible y el procedimiento.
+const prepFamilies = {
+  'Sumar y restar en columnas': ({a,b,c}) => {
+    const x = 10000*a + 104*b, y = 983*b+c, z = 798*c+b;
+    return [`${x} − ${y} + ${z}`, x-y+z, x-y-z, `Primero resta por columnas: ${x} − ${y} = ${x-y}. A ese subtotal súmale ${z}.`];
+  },
+  'Multiplicación larga': ({a,b,c}) => {
+    const x=100*a+c, y=10*b+7;
+    return [`${x} × ${y}`, x*y, x*(b+7), `Los productos parciales son ${x*7} y ${x*10*b}. El segundo corresponde a las decenas.`];
+  },
+  'División larga': ({a,b,c}) => {
+    const divisor=3*a+7, quotient=100*b+c, rem=a;
+    return [`Al dividir ${divisor*quotient+rem} entre ${divisor}, ¿cuál es el cociente entero?`,quotient,quotient+1,`${divisor} × ${quotient} = ${divisor*quotient}. Sobran ${rem}, menos que el divisor.`];
+  },
+  'Signos y orden de operaciones': ({a,b,c}) =>
+    [`−${a}² − (−${b})(${c} − ${a+c})`,-a*a-a*b,a*a-a*b,`El paréntesis vale −${a}. El producto vale +${a*b}. La primera potencia lleva el signo menos por fuera.`],
+  'Decimales y porcentajes': ({a,b,c}) => {
+    const price=100*c, sale=price*(100-a)*(100-b)/10000;
+    return [`Sobre ${price} aplican descuentos sucesivos de ${a}% y ${b}%. ¿Qué precio queda?`,sale,price*(100-a-b)/100,`Tras el primer descuento quedan ${price*(100-a)/100}. Multiplica ese importe por ${100-b}/100.`];
+  },
+  'Divisibilidad y fracciones equivalentes': ({a,b,c}) => {
+    const x=a*(b*c+1), y=a*c;
+    return [`Reduce ${x}/${y} a su mínima expresión. ¿Qué numerador queda?`,b*c+1,x,`Al quitar el factor ${a} queda ${b*c+1}/${c}. El numerador es un múltiplo del denominador más uno, así que son coprimos.`];
+  },
+  'Sumar y restar fracciones': ({a,b,c}) => {
+    const n=a*(c+1)-b*c, d=c*(c+1), g=gcd(Math.abs(n),d);
+    return [`Reduce ${a}/${c} − ${b}/${c+1}. ¿Cuál es el numerador con signo y denominador positivo?`, n/g, n/g+c,`Con denominador ${d} el numerador es ${a*(c+1)} − ${b*c} = ${n}. Divide ambos entre ${g}.`];
+  },
+  'Multiplicar y dividir fracciones': ({a,b,c}) => {
+    const n=a*(c+1),d=b*c,g=gcd(n,d);
+    return [`Simplifica (${2*a}/${3*b}) ÷ (${2*c}/${3*(c+1)}). ¿Qué denominador positivo queda?`,d/g,d/g+1,`Al invertir el divisor y cancelar 2 y 3 queda ${n}/${d}. El máximo común divisor es ${g}.`];
+  },
+  'Leyes de exponentes': ({a,b,c}) =>
+    [`Para x ≠ 0, simplifica (x^${a} / x^${b})^${c} × x^${b}. ¿Cuál es el exponente?`,(a-b)*c+b,a-b*c+b,`Distribuye la potencia sobre el cociente: (${a} − ${b}) × ${c} + ${b}.`],
+  'Exponentes cero, negativos y fraccionarios': ({a,b}) => {
+    const base=a*a*a;
+    return [`Expresa (${base} elevado a −2/3) ÷ ${b} como 1/N. Halla N.`,a*a*b,a*b,`La raíz cúbica es ${a}. El exponente negativo da 1/${a*a}. Dividir por ${b} multiplica el denominador.`];
+  },
+  'Simplificar radicales': ({a,b,c}) => {
+    const r=pick([2,3,5,7]);
+    return [`Extrae todos los cuadrados: ${c}√${a*a*r} − √${b*b*r} = k√${r}. Halla k.`,c*a-b,c*a+b,`Los radicales se reducen a ${a}√${r} y ${b}√${r}. Combina sus coeficientes con el signo indicado.`];
+  },
+  'Racionalización y conjugados': ({a,b,c}) => {
+    const rad = a*a + (c % (2*a)) + 1;
+    const diff = rad - a*a;
+    return [`Racionaliza ${b*diff}/(√${rad} − ${a}) y expande. ¿Qué término queda fuera de la raíz como sumando entero?`,a*b,-a*b,`Usa √${rad} + ${a}. El denominador vale ${diff}. Al simplificar resulta ${b}√${rad} + ${a*b}.`];
+  },
+  'Distribuir y reducir': ({a,b,c}) =>
+    [`En ${a}(${b}x − ${c}) − ${b}(${c}x − ${a}), halla el coeficiente de x.`,a*b-b*c,a*b+b*c,`Distribuye con el signo exterior: los términos en x son ${a*b}x y −${b*c}x.`],
+  'Productos notables': ({a,b,c}) =>
+    [`En (${a}x − ${b})² − (x + ${c})², ¿qué coeficiente lleva x?`,-2*a*b-2*c,-2*a*b+2*c,`Los términos cruzados son −${2*a*b}x y +${2*c}x. El segundo cuadrado entero se resta.`],
+  'Factor común y agrupación': ({a,b,c}) =>
+    [`Agrupa ${a}x³ + ${a*c}x² + ${b}x + ${b*c}. ¿Qué raíz real tiene?`,-c,c,`Los grupos comparten (x + ${c}). Queda (x + ${c})(${a}x² + ${b}). El segundo factor siempre es positivo.`],
+  'Factorizar cuadrados y cubos': ({a,b,c}) =>
+    [`Factoriza (${a}x)³ − ${b**3}. Al dividir por (${a}x − ${b}), ¿cuánto vale el cociente simplificado en x = ${c}?`,(a*c)**2+a*c*b+b*b,(a*c)**2-a*c*b+b*b,`La diferencia de cubos da A² + AB + B² como cociente. Usa A = ${a*c} y B = ${b}.`],
+  'Trinomios de segundo grado': ({a,b,c}) =>
+    [`Factoriza ${a}x² ${a*b>=c?'+':'−'} ${Math.abs(a*b-c)}x − ${b*c}. ¿Qué número resulta al multiplicar la raíz positiva por ${a}?`,c,-c,`Agrupa como (${a}x − ${c})(x + ${b}). La raíz positiva es ${c}/${a}.`],
+  'Fracciones algebraicas y restricciones': ({a,b}) =>
+    [`Simplifica (x² − ${a*a})/(x − ${a}) y eleva al cuadrado el resultado en x = ${a+b}.`,(2*a+b)**2,b*b,`Excluye x = ${a}. Cancela el factor x − ${a}. El cociente es x + ${a}; en ese punto vale ${2*a+b}.`],
+  'División de polinomios': ({a,b,c}) =>
+    [`¿Qué resto deja (x³ − ${b}x² + ${c}) al dividirlo entre (x + ${a})?`,(-a)**3-b*a*a+c,a**3-b*a*a+c,`Evalúa el polinomio en −${a}, el cero del divisor. El resto es −${a**3} − ${b*a*a} + ${c}.`],
+  'Ecuaciones y despejes': ({a,b,c}) =>
+    [`Resuelve ${a}(x − ${b}) + ${b*(a+c)} = ${a-1}x + ${b*c+c}.`,c,-c,`Distribuye y reduce: el lado izquierdo es ${a}x + ${b*c}. Resta ${a-1}x y después ${b*c}.`],
+  'Cuadráticas y completar el cuadrado': ({a,b,c}) =>
+    [`Completa el cuadrado para hallar el mínimo de ${a}x² − ${2*a*b}x + ${c}.`,c-a*b*b,c+a*b*b,`Escribe ${a}(x − ${b})² + ${c} − ${a*b*b}. El cuadrado se anula en x = ${b}.`],
+  'Inecuaciones, intervalos y valor absoluto': ({a,b,c}) =>
+    [`¿Cuál es el menor entero que satisface |${a}x − ${a*b}| < ${a*c}?`,b-c+1,b-c,`Divide por ${a}: |x − ${b}| < ${c}. El extremo inferior ${b-c} está excluido.`],
+  'Funciones, dominio y composición': ({a,b,c}) =>
+    [`Si f(t) = √(t − ${a}) y g(x) = ${b}x + ${a+b*c}, ¿cuál es el extremo inferior del dominio de f(g(x))?`,-c,c,`Exige ${b}x + ${b*c} ≥ 0 y divide entre ${b}.`],
+  'Gráficas, tramos e inversas': ({a,b,c}) =>
+    [`Sea f(x) = (x − ${a})² + ${b} con x ≤ ${a}. Calcula f inversa en ${b+c*c}.`,a-c,a+c,`Al despejar, x − ${a} puede ser ±${c}. El dominio selecciona la rama negativa.`],
+  'Pendiente, rectas y sistemas': ({a,b,c}) =>
+    [`Una recta pasa por (0, ${b}) y (2, ${b+2*a}). ¿En qué x corta a y = ${b+(a+1)*c} − x?`,c,-c,`La pendiente es ${a}, luego y = ${a}x + ${b}. Al igualarlas queda ${a+1}x = ${(a+1)*c}.`],
+  'Exponenciales y logaritmos': ({a,b,c}) =>
+    [`Resuelve log base ${a} de (x − ${b}) + log base ${a} de ${a} = ${c%3+3}.`,b+a**(c%3+2),a**(c%3+2)-b,`El segundo logaritmo vale 1. Pasa a forma exponencial: x − ${b} = ${a} elevado a ${c%3+2}.`],
+  'Geometría, unidades y semejanza': ({a,b,c}) => {
+    const m=a+c,n=c,leg=m*m-n*n,other=2*m*n,hyp=m*m+n*n;
+    return [`Un triángulo rectángulo tiene hipotenusa ${hyp} y un cateto ${leg}. Si todas sus longitudes se multiplican por ${b}, ¿cuánto mide el otro cateto nuevo?`,other*b,other*b*b,`Por Pitágoras, el cateto original es √(${hyp}² − ${leg}²) = ${other}. La longitud escala por ${b}.`];
+  },
+  'Radianes y círculo unitario': ({a,b,c}) =>
+    [`Una rueda de radio ${b} gira ${360*a+30*c}°. Escribe la longitud del arco como Nπ/6. Halla N.`,b*(12*a+c),12*a+c,`Convierte el giro a (${12*a+c}/6)π radianes y multiplica por el radio.`],
+  'Razones e identidades trigonométricas': ({a,b,c}) => {
+    const m=a+c,n=c,leg=m*m-n*n,other=2*m*n,hyp=m*m+n*n;
+    return [`En el segundo cuadrante, sen θ = ${other}/${hyp}. Calcula ${b*hyp} × cos θ.`,-b*leg,b*leg,`Por la identidad pitagórica, el coseno tiene magnitud ${leg}/${hyp}. Es negativo en el segundo cuadrante.`];
+  },
+  'Cociente incremental y límites': ({a,b,c}) =>
+    [`Si f(x) = ${a}x² − ${b}x, ¿a qué valor tiende [f(${c} + h) − f(${c})]/h cuando h tiende a 0?`,2*a*c-b,2*a*c+b,`Expande y cancela h antes de tomar el límite. Queda 2 × ${a} × ${c} + ${a}h − ${b}.`],
+  'Áreas y sumas de rectángulos': ({a,b,c}) =>
+    [`Para f(x) = ${a}x + ${b} en [0, ${2*c}], estima el área con ${c} rectángulos de ancho 2 y extremos derechos.`,2*(a*c*(c+1)+b*c),2*(a*c*(c-1)+b*c),`Las alturas van de ${2*a+b} a ${2*c*a+b}. Su suma es ${c} veces su promedio. Multiplica por el ancho 2.`]
+};
+
+const prepExtensions = {
+  'Trinomios de segundo grado': ({a,b,c}) => {
+    const k = a*c+b;
+    return [`¿Qué valor de x queda excluido al cancelar un factor en (${a}x² − ${k}x + ${b*c})/(x − ${c})?` +
+      ` Una vez identificado, calcula el cociente simplificado en x = ${c} + 1. Escribe este último resultado.`,
+      a*(c+1)-b, a*(c+1)+b, `Factoriza como (x − ${c})(${a}x − ${b}). Conserva x ≠ ${c} y evalúa el segundo factor en ${c+1}.`];
+  },
+  'Simplificar radicales': ({a,b,c}) =>
+    [`Simplifica (√${2*a*a} + √${2*b*b}) × √${2*c*c}.`,2*(a+b)*c,(a+b)*c,
+      `Extrae los cuadrados. Obtienes (${a} + ${b})√2 × ${c}√2. Las dos raíces juntas valen 2.`],
+  'Leyes de exponentes': ({a,b,c}) =>
+    [`Para x positivo, √((x^${2*a} × x^${2*b}) / x^${2*c}) equivale a x^k. ¿Cuánto vale k?`,
+      a+b-c, 2*(a+b-c)+1/2, `Dentro de la raíz el exponente es ${2*a} + ${2*b} − ${2*c}. La raíz lo divide entre dos.`],
+  'Racionalización y conjugados': ({a,b,c}) =>
+    [`Calcula el límite de ${b}h/(√(${a*a} + ${c}h) − ${a}) al acercarse h a cero. Si vale N/${c}, ¿cuánto vale N?`,
+      2*a*b, a*b, `Multiplica por el conjugado. El denominador pasa a ${c}h. Cancela h y sustituye 0 en las raíces.`],
+  'División larga': ({a,b,c}) => {
+    const d = 10*a+b, q = 10*b+c;
+    return [`Con ${d*q+a} piezas se llenan cajas de ${d}. ¿Cuántas piezas adicionales hacen falta para llenar una caja más con el resto?`,
+      d-a, a, `Al dividir se obtienen ${q} cajas y sobran ${a} piezas. Calcula ${d} − ${a}.`];
+  }
+};
+const prepModes = {
+  libre: ['Práctica libre', 'Resuelve a tu ritmo y termina cuando quieras.'],
+  sprint: ['Contrarreloj', '90 segundos para superar tu marca.'],
+  precision: ['Precisión', 'Cinco ejercicios sin reloj. Encadena aciertos para sumar más.'],
+  detective: ['Detecta el error', 'Examina cinco respuestas propuestas y decide cuáles son correctas.']
+};
+const prepTopics = PREP.flatMap(group => group.lessons);
+let workshopGame = null;
+let workshopClock = null;
+let workshopSelection = { topic: 'mix', level: 'hard' };
+
 function renderPrep() {
   const panel = $('#tab-learn');
-  const course = PREP.flatMap(group => group.lessons);
-  const completed = lesson => (S.prep[lesson.title] || 0) >= lesson.tasks.length;
-  const total = course.filter(completed).length;
-  panel.innerHTML = '<button class="back" id="prepBack">‹ Lecciones</button><h1>Precálculo</h1>' +
-    '<p class="lead2">Haz las cuentas a tu ritmo. Cada técnica incluye un ejemplo y dos ejercicios con pizarra.</p>' +
-    '<p class="note">' + total + ' de ' + course.length + ' técnicas completadas</p>' +
-    PREP.map(group => '<h2>' + group.title + '</h2><div class="lgroup">' +
-      group.lessons.map(lesson => '<button class="litem press" data-prep="' + course.indexOf(lesson) + '"><span class="n num">' +
-        (completed(lesson) ? '✓' : course.indexOf(lesson) + 1) + '</span><span class="t">' + lesson.title + '</span></button>').join('') + '</div>').join('');
-  $('#prepBack').onclick = renderLessons;
-  panel.querySelectorAll('[data-prep]').forEach(button => {
-    button.onclick = () => {
-      const index = Number(button.dataset.prep);
-      const lesson = course[index];
-      openPrep(index, completed(lesson) ? 0 : S.prep[lesson.title] || 0);
-    };
-  });
-  window.scrollTo(0, 0);
+  const records = S.workshop;
+  panel.innerHTML = `<h1><small>Precálculo</small>Taller libre</h1>
+    <p class="lead2">Elige qué practicar y cómo jugar.</p>
+    <div class="workshop-options"><label>Tema<select id="workTopic"><option value="mix">Mezclar técnicas</option>
+    ${PREP.map(group => '<optgroup label="' + group.title + '">' + group.lessons.map(l => '<option>' + l.title + '</option>').join('') + '</optgroup>').join('')}</select></label>
+    <label>Dificultad<select id="workLevel"><option value="hard">Difícil</option><option value="expert">Experto</option></select></label></div>
+    <h2>Minijuegos</h2><p class="note">${records.xp} XP acumulados en este dispositivo</p>
+    <div class="workshop-modes">${Object.entries(prepModes).map(([id,[name,desc]]) => `<button class="press" data-mode="${id}"><b>${name}</b><span>${desc}</span></button>`).join('')}</div>
+    <h2>Consultar una técnica</h2><div id="workGuide"></div>
+    <button class="linkbtn" id="workLessons">Lecciones de cálculo mental</button>`;
+  const topic = $('#workTopic'), level = $('#workLevel');
+  topic.value = workshopSelection.topic;
+  level.value = workshopSelection.level;
+  function showGuide() {
+    const topics = topic.value === 'mix' ? prepTopics : prepTopics.filter(l => l.title === topic.value);
+    $('#workGuide').innerHTML = topics.map(l => `<details class="rule"><summary>${l.title}</summary><p>${l.method}</p><p><b>Ejemplo.</b> ${l.example}</p>${l.tasks.map(([q,a,h]) => '<details><summary>' + esc(q) + '</summary><p>' + a + '. ' + esc(h) + '</p></details>').join('')}</details>`).join('');
+  }
+  topic.onchange = () => { workshopSelection.topic = topic.value; showGuide(); };
+  level.onchange = () => { workshopSelection.level = level.value; };
+  showGuide();
+  panel.querySelectorAll('[data-mode]').forEach(button => { button.onclick = () => startWorkshop(button.dataset.mode); });
+  $('#workLessons').onclick = renderLessons;
+  window.scrollTo(0,0);
 }
 
-function openPrep(index, step) {
-  const course = PREP.flatMap(group => group.lessons);
-  const lesson = course[index];
-  const [question, answer, hint] = lesson.tasks[step];
-  $('#tab-learn').innerHTML = '<button class="back" id="prepBack">‹ Ruta de precálculo</button><h1><small>Precálculo</small>' + lesson.title +
-    '</h1><p>' + lesson.method + '</p><h2>Ejemplo resuelto</h2><p>' + lesson.example +
-    '</p><h2>Ejercicio ' + (step + 1) + ' de ' + lesson.tasks.length + '</h2><form id="prepForm"><label for="prepAnswer">' + question +
-    '</label><details open><summary>Pizarra para tus cuentas</summary><svg id="prepBoard" viewBox="0 0 320 180" aria-label="Pizarra para dibujar con el dedo"></svg>' +
-    '<button type="button" class="linkbtn" id="prepUndo">Deshacer trazo</button></details><div class="prep-input"><input id="prepAnswer" inputmode="decimal" autocomplete="off" placeholder="Tu respuesta" required>' +
-    '<button type="button" class="linkbtn" id="prepSign" aria-label="Cambiar signo">±</button></div><button class="startcard press" id="prepCheck">Comprobar</button></form>' +
-    '<details><summary>Ver una pista</summary><p>' + hint + '</p></details><p role="status" id="prepFeedback"></p><button id="prepNext" class="startcard press" hidden></button>';
-  $('#prepBack').onclick = renderPrep;
-  const input = $('#prepAnswer');
-  $('#prepSign').onclick = () => { input.value = input.value.startsWith('-') ? input.value.slice(1) : '-' + input.value; input.focus(); };
-  $('#prepForm').onsubmit = event => {
-    event.preventDefault();
-    const value = input.value.trim().replace('−', '-').replace(',', '.');
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) || Number(value) !== answer) {
-      $('#prepFeedback').textContent = 'Revisa tu cuenta. ' + hint;
-      input.focus();
-      return;
+function stopWorkshop() {
+  clearInterval(workshopClock);
+  workshopClock = null;
+  workshopGame = null;
+}
+
+function startWorkshop(mode) {
+  stopWorkshop();
+  workshopGame = {mode, ...workshopSelection, score:0, attempts:0, correct:0, chain:0, recent:[], mistakes:[], bag:[], lastTopic:null,
+    deadline: mode === 'sprint' ? Date.now() + 90000 : null};
+  nextWorkshopQuestion();
+  if (mode === 'sprint') workshopClock = setInterval(updateWorkshopClock, 200);
+}
+
+function updateWorkshopClock() {
+  const game = workshopGame;
+  if (!game?.deadline) return;
+  const seconds = Math.ceil((game.deadline - Date.now()) / 1000);
+  if (seconds <= 0) { finishWorkshop(); return; }
+  $('#workClock').textContent = seconds + ' s';
+}
+
+function selectWorkshopTopic(game) {
+  if (game.topic !== 'mix') return game.topic;
+  if (!game.bag.length) {
+    game.bag = prepTopics.map(l => l.title);
+    for (let i=game.bag.length-1; i>0; i--) {
+      const j = rnd(0,i);
+      [game.bag[i],game.bag[j]] = [game.bag[j],game.bag[i]];
     }
-    S.prep[lesson.title] = Math.max(S.prep[lesson.title] || 0, step + 1);
-    save();
-    const last = step + 1 === lesson.tasks.length;
-    $('#prepFeedback').textContent = (last ? 'Técnica completada. ' : 'Correcto. ') + hint;
-    $('#prepCheck').hidden = true;
-    input.readOnly = true;
-    $('#prepSign').disabled = true;
-    const next = $('#prepNext');
-    next.hidden = false;
-    next.textContent = !last ? 'Segundo ejercicio' : index + 1 < course.length ? 'Siguiente técnica' : 'Volver a la ruta';
-    next.onclick = () => {
-      if (!last) openPrep(index, step + 1);
-      else if (index + 1 < course.length) openPrep(index + 1, 0);
-      else renderPrep();
-    };
-    next.focus();
-  };
+    const last = game.bag.length-1;
+    if (game.bag[last] === game.lastTopic) [game.bag[0],game.bag[last]] = [game.bag[last],game.bag[0]];
+  }
+  game.lastTopic = game.bag.pop();
+  return game.lastTopic;
+}
+
+function nextWorkshopQuestion() {
+  const game = workshopGame;
+  if (game.deadline && Date.now() >= game.deadline) return finishWorkshop();
+  const topic = selectWorkshopTopic(game);
+  const max = game.level === 'expert' ? 23 : 12;
+  let task;
+  for (let retry = 0; retry < 20; retry++) {
+    const a = rnd(3,max), b = rnd(3,max), c = rnd(2,max);
+    const generator = game.level === 'expert' && prepExtensions[topic] && Math.random() < 0.6 ? prepExtensions[topic] : prepFamilies[topic];
+    task = generator({a,b,c});
+    if (!game.recent.includes(task[0])) break;
+  }
+  game.recent = [...game.recent.slice(-7),task[0]];
+  const [prompt,raw,wrong,explanation] = task;
+  const answer = Number(raw.toFixed(5));
+  const proposed = Math.random() < 0.5 ? answer : Number(wrong.toFixed(5));
+  const detective = game.mode === 'detective';
+  const bounded = detective || game.mode === 'precision';
+  const fmt = n => String(n).replace('.',',');
+  const panel = $('#tab-learn');
+  panel.innerHTML = `<button class="back" id="prepBack">Terminar ronda</button>
+    <h1><small>${topic}</small>${prepModes[game.mode][0]}</h1>
+    <div class="work-hud"><b id="workScore">${game.score} puntos</b><span>${bounded ? 'Reto ' + (game.attempts+1) + ' de 5' : 'Reto ' + (game.attempts+1)}</span><b id="workClock"></b></div>
+    <p class="work-question" id="workPrompt"></p>
+    ${detective ? '<p>Respuesta propuesta: <b id="workProposal"></b></p>' : ''}
+    <details><summary>Pizarra para tus cuentas</summary><svg id="prepBoard" viewBox="0 0 320 180" aria-label="Pizarra para dibujar con el dedo"></svg>
+    <button type="button" class="linkbtn" id="prepUndo">Deshacer trazo</button></details>
+    <form id="workForm">${detective ? '<div class="workshop-modes"><button type="button" id="valid">Es correcta</button><button type="button" id="invalid">Tiene un error</button></div>' :
+    '<div class="prep-input"><input id="prepAnswer" inputmode="decimal" aria-label="Tu respuesta" placeholder="Tu respuesta" autocomplete="off" required><button type="button" class="linkbtn" id="prepSign" aria-label="Cambiar signo">±</button></div><button class="startcard press">Comprobar</button>'}</form>
+    <div id="workFeedback" role="status"></div><button id="workNext" class="startcard press" hidden></button>`;
+  $('#workPrompt').textContent = prompt;
+  $('#prepBack').onclick = finishWorkshop;
+  if (game.deadline) {
+    updateWorkshopClock();
+    if (!workshopGame) return;
+  }
   wirePrepBoard();
-  window.scrollTo(0, 0);
+  let graded = false;
+  function grade(correct) {
+    if (graded || game !== workshopGame) return;
+    if (game.deadline && Date.now() >= game.deadline) return finishWorkshop();
+    graded = true;
+    game.attempts++;
+    game.chain = correct ? game.chain+1 : 0;
+    const points = correct ? (game.level === 'expert' ? 20 : 10) + 2*Math.min(game.chain-1,5) : 0;
+    if (correct) game.correct++;
+    else game.mistakes.push({prompt,answer:fmt(answer),explanation});
+    if (game.mistakes.length > 5) game.mistakes.shift();
+    game.score += points;
+    S.workshop.xp += points;
+    save();
+    $('#workScore').textContent = game.score + ' puntos';
+    $('#workForm').hidden = true;
+    $('#workFeedback').textContent = (correct ? '¡Correcto! +' + points + ' XP. ' : 'Solución: ' + fmt(answer) + '. ') + explanation;
+    const end = bounded && game.attempts >= 5;
+    const next = $('#workNext');
+    next.hidden = false;
+    next.textContent = end ? 'Ver resultado' : 'Otro ejercicio';
+    next.onclick = end ? finishWorkshop : nextWorkshopQuestion;
+    next.focus();
+  }
+  if (detective) {
+    $('#workProposal').textContent = fmt(proposed);
+    $('#valid').onclick = () => grade(proposed === answer);
+    $('#invalid').onclick = () => grade(proposed !== answer);
+  } else {
+    const input = $('#prepAnswer');
+    $('#prepSign').onclick = () => { input.value = input.value.startsWith('-') ? input.value.slice(1) : '-' + input.value; input.focus(); };
+    input.oninput = () => input.setCustomValidity('');
+    $('#workForm').onsubmit = event => {
+      event.preventDefault();
+      const value = input.value.trim().replace('−','-').replace(',','.');
+      if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value)) {
+        input.setCustomValidity('Escribe un número, por ejemplo −3 o 2,5.');
+        input.reportValidity();
+        return;
+      }
+      grade(Number(value) === answer);
+    };
+  }
+  window.scrollTo(0,0);
+}
+
+function finishWorkshop() {
+  const game = workshopGame;
+  if (!game) return;
+  stopWorkshop();
+  const key = [game.mode,game.topic,game.level].join('/');
+  S.workshop.best[key] = Math.max(game.score,S.workshop.best[key] || 0);
+  save();
+  $('#tab-learn').innerHTML = `<button class="back" id="prepBack">‹ Taller libre</button><h1><small>${prepModes[game.mode][0]}</small>Tu ronda</h1>
+    <p class="work-question">${game.score} puntos</p><p>${game.correct} de ${game.attempts} respuestas correctas · Mejor marca con estos ajustes: ${S.workshop.best[key]}</p>
+    <button class="startcard press" id="playAgain">Jugar otra ronda</button>
+    ${game.mistakes.length ? '<h2>Revisa tus últimos errores</h2>' : ''}<div id="workErrors"></div>`;
+  for (const miss of game.mistakes) {
+    const details = document.createElement('details'), summary = document.createElement('summary'), body = document.createElement('p');
+    summary.textContent = miss.prompt;
+    body.textContent = miss.answer + '. ' + miss.explanation;
+    details.append(summary,body);
+    $('#workErrors').append(details);
+  }
+  $('#playAgain').onclick = () => pendingReload ? location.reload() : startWorkshop(game.mode);
+  $('#prepBack').onclick = () => pendingReload ? location.reload() : renderPrep();
+  window.scrollTo(0,0);
 }
 
 function wirePrepBoard() {
@@ -2317,12 +2556,13 @@ function renderMore(view = moreView) {
 }
 function renderAll() {
   renderReason(); renderHome(); renderStats(); renderRazonStats();
-  if (!$('#tab-learn').hidden && !curLesson) renderLessons();
+  if (!$('#tab-learn').hidden && !curLesson && !workshopGame) renderPrep();
   if (!$('#tab-more').hidden && !curLesson) renderMore();
 }
 
 /* ================= Navegación y eventos ================= */
 function goTab(tab) {
+  if (workshopGame) finishWorkshop();
   $$('nav.tabs button').forEach(x => x.dataset.tab === tab ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current'));
   curLesson = null;
   for (const t of ['reason', 'home', 'learn', 'stats', 'more']) {
@@ -2331,7 +2571,7 @@ function goTab(tab) {
     if (t === tab) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); }
   }
   if (tab === 'stats') { renderStats(); renderRazonStats(); }
-  if (tab === 'learn') renderLessons();
+  if (tab === 'learn') renderPrep();
   if (tab === 'home') renderHome();
   if (tab === 'reason') renderReason();
   if (tab === 'more') renderMore('menu');
@@ -2375,7 +2615,7 @@ window.cuantiBack = () => {
   return false;
 };
 renderAll();
-$('#tab-reason').classList.add('enter');
+goTab('learn');
 $('#verNote').textContent = `Cuanti ${APP_VERSION} · se actualiza sola`;
 
 /* ================= Actualización automática =================
@@ -2383,7 +2623,7 @@ $('#verNote').textContent = `Cuanti ${APP_VERSION} · se actualiza sola`;
    (nunca en mitad de una sesión: espera a que termine). El progreso no se toca. */
 const IN_APK = /CuantiApp/.test(navigator.userAgent);
 let pendingReload = false;
-function reloadSoon() { if (G || R || !$('#result').hidden || !$('#rres').hidden) { pendingReload = true; return; } location.reload(); }
+function reloadSoon() { if (G || R || workshopGame || !$('#result').hidden || !$('#rres').hidden) { pendingReload = true; return; } location.reload(); }
 async function checkUpdate() {
   if (location.protocol !== 'https:' || !navigator.onLine) return;
   try {
