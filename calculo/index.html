@@ -272,6 +272,13 @@
   .lvbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; } }
+  #prepBoard { display: block; width: 100%; aspect-ratio: 16 / 9; background: var(--soft); color: var(--text); border: 1px solid var(--line); border-radius: 12px; touch-action: none; }
+  #prepBoard polyline { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #tab-learn details { margin: 14px 0; }
+  #tab-learn summary { padding: 10px 0; cursor: pointer; }
+  .prep-input { display: flex; gap: 8px; }
+  #prepAnswer { flex: 1; min-width: 0; font: inherit; font-size: 18px; padding: 12px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 10px; }
+  #prepSign { min-width: 48px; }
 </style>
 </head>
 <body>
@@ -414,7 +421,7 @@
 
 <script>
 'use strict';
-const APP_VERSION = '2.0.0'; // súbela en cada cambio: así los teléfonos detectan la versión nueva
+const APP_VERSION = '2.1.0'; // súbela en cada cambio: así los teléfonos detectan la versión nueva
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -1209,7 +1216,7 @@ function calibrationSvg(buckets) {
 
 /* ================= Estado guardado ================= */
 const KEY = 'cuanti.v1';
-const blank = () => ({ v: 2, topics: {}, days: {}, sessions: [], best: {}, lessons: {}, goal: 40, fmt: 'sprint', diff: 'auto',
+const blank = () => ({ v: 2, prep: {}, topics: {}, days: {}, sessions: [], best: {}, lessons: {}, goal: 40, fmt: 'sprint', diff: 'auto',
   razon: { seen: {}, lastVar: {}, log: [], sessions: [] }, warm: { n: 0, ok: 0, ms: 0, sessions: [] }, archive: { topics: {}, best: {}, notes: [] } });
 /* Migración v1 → v2: nada se borra. Lo de la pista de cálculo sigue donde estaba; lo que ya no encaja
    (series, la marca del Desafío total que incluía series) pasa al archivo, visible en Más → Tus datos.
@@ -1461,6 +1468,651 @@ function showOpenResult(g, avgL) {
 }
 
 /* ================= Lecciones ================= */
+const PREP = [
+  {
+    "title": "Cuentas a mano",
+    "lessons": [
+      {
+        "title": "Sumar y restar en columnas",
+        "method": "Alinea unidades, decenas y centenas. En la suma llevas una decena cuando juntas diez unidades. En la resta puedes cambiar una decena por diez unidades.",
+        "example": "Para 503 − 268, cambia una centena por diez decenas y una decena por diez unidades. Quedan 4 centenas, 9 decenas y 13 unidades. Resta por columnas y obtienes 235.",
+        "tasks": [
+          [
+            "487 + 356",
+            843.0,
+            "7 + 6 = 13. Lleva 1 a las decenas. Allí sumas 8 + 5 + 1 = 14."
+          ],
+          [
+            "702 − 458",
+            244.0,
+            "Reagrupa 702 como 6 centenas, 9 decenas y 12 unidades."
+          ]
+        ]
+      },
+      {
+        "title": "Multiplicación larga",
+        "method": "Multiplica por cada cifra del segundo factor. Desplaza cada producto parcial según su posición y suma.",
+        "example": "34 × 26 = 34 × 6 + 34 × 20 = 204 + 680 = 884.",
+        "tasks": [
+          [
+            "47 × 6",
+            282.0,
+            "6 × 7 = 42. Escribe 2 y lleva 4. Luego 6 × 4 + 4 = 28."
+          ],
+          [
+            "47 × 26",
+            1222.0,
+            "Suma los productos parciales 282 y 940."
+          ]
+        ]
+      },
+      {
+        "title": "División larga",
+        "method": "Divide de izquierda a derecha. En cada paso estima una cifra, multiplica, resta y baja la cifra siguiente. Si no alcanza, escribe cero en el cociente.",
+        "example": "936 ÷ 12. En 93 cabe 7 veces. Sobran 9. Baja el 6 y divide 96 entre 12. El cociente es 78.",
+        "tasks": [
+          [
+            "816 ÷ 12",
+            68.0,
+            "En 81 cabe 6 veces. Quedan 9. Baja el 6."
+          ],
+          [
+            "824 ÷ 8",
+            103.0,
+            "Tras dividir el 8, en el 2 cabe cero veces. Baja el 4 y divide 24 entre 8."
+          ]
+        ]
+      },
+      {
+        "title": "Signos y orden de operaciones",
+        "method": "Resuelve paréntesis, luego potencias, después productos y divisiones de izquierda a derecha y al final sumas y restas. Dos factores negativos dan un producto positivo.",
+        "example": "−3² + (−2)(−5) = −9 + 10 = 1. En (−3)² la base sí incluye el signo y el resultado es 9.",
+        "tasks": [
+          [
+            "−4² + 3 × 7",
+            5.0,
+            "Calcula −16 + 21."
+          ],
+          [
+            "(−4)² − 18 ÷ (−3)",
+            22.0,
+            "Calcula 16 − (−6)."
+          ]
+        ]
+      },
+      {
+        "title": "Decimales y porcentajes",
+        "method": "Para multiplicar decimales, multiplica como enteros y repón el total de cifras decimales. Para dividir, mueve la coma lo mismo en ambos números hasta que el divisor sea entero.",
+        "example": "1,2 × 0,35 = 420/1000 = 0,42. Para hallar 12 % de 35, usa 0,12 × 35 = 4,2.",
+        "tasks": [
+          [
+            "4,32 ÷ 0,6",
+            7.2,
+            "Mueve ambas comas una posición. Divide 43,2 entre 6."
+          ],
+          [
+            "15 % de 48",
+            7.2,
+            "Suma el 10 % (4,8) y el 5 % (2,4)."
+          ]
+        ]
+      },
+      {
+        "title": "Divisibilidad y fracciones equivalentes",
+        "method": "Descompón en primos. El máximo común divisor toma los factores compartidos con el menor exponente. Divide arriba y abajo por ese número para simplificar.",
+        "example": "36 = 2² × 3² y 48 = 2⁴ × 3. Su máximo común divisor es 12. Por eso 36/48 = 3/4.",
+        "tasks": [
+          [
+            "Máximo común divisor de 42 y 56",
+            14.0,
+            "42 = 2 × 3 × 7 y 56 = 2³ × 7."
+          ],
+          [
+            "Completa 42/56 = □/4",
+            3.0,
+            "Divide el numerador y el denominador entre 14."
+          ]
+        ]
+      },
+      {
+        "title": "Sumar y restar fracciones",
+        "method": "Busca el mínimo común múltiplo de los denominadores. Reescribe las dos fracciones con ese denominador antes de operar.",
+        "example": "5/6 − 1/4 = 10/12 − 3/12 = 7/12. El 12 es el menor múltiplo positivo de 6 y 4.",
+        "tasks": [
+          [
+            "Completa 2/3 + 3/8 = □/24",
+            25.0,
+            "16/24 + 9/24 tienen el mismo denominador."
+          ],
+          [
+            "Completa 7/10 − 1/6 = □/15",
+            8.0,
+            "21/30 − 5/30 = 16/30. Simplifica."
+          ]
+        ]
+      },
+      {
+        "title": "Multiplicar y dividir fracciones",
+        "method": "Multiplica numeradores entre sí y denominadores entre sí. Para dividir por una fracción distinta de cero, multiplícala invertida por el dividendo.",
+        "example": "(3/4) ÷ (9/10) = (3/4) × (10/9) = 5/6.",
+        "tasks": [
+          [
+            "Completa (6/7) × (14/9) = □/3",
+            4.0,
+            "Cancela 14 con 7 y simplifica 6/9."
+          ],
+          [
+            "Completa (5/8) ÷ (15/4) = 1/□",
+            6.0,
+            "Invierte 15/4. Simplifica 5/15 y 4/8 antes de multiplicar."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Potencias y raíces",
+    "lessons": [
+      {
+        "title": "Leyes de exponentes",
+        "method": "Al multiplicar potencias de igual base suma los exponentes. Al dividir réstalos si la base es distinta de cero. En una potencia de otra potencia, multiplícalos.",
+        "example": "(x³)² × x⁴ / x⁵ = x⁽⁶⁺⁴⁻⁵⁾ = x⁵, con x distinto de cero.",
+        "tasks": [
+          [
+            "Completa (a⁴)³ ÷ a⁵ = a elevado a □, para a ≠ 0",
+            7.0,
+            "Multiplica 4 por 3 y resta 5."
+          ],
+          [
+            "Completa x³ × x⁶ = x elevado a □",
+            9.0,
+            "Suma los exponentes de la base común."
+          ]
+        ]
+      },
+      {
+        "title": "Exponentes cero, negativos y fraccionarios",
+        "method": "Para a positivo, a⁰ = 1, a elevado a −n es 1/aⁿ y a elevado a m/n es la potencia m de su raíz n-ésima.",
+        "example": "27 elevado a −2/3 es 1/(∛27)² = 1/9.",
+        "tasks": [
+          [
+            "16 elevado a 3/4",
+            8.0,
+            "La raíz cuarta de 16 es 2. Eleva 2 al cubo."
+          ],
+          [
+            "Completa 25 elevado a −1/2 = 1/□",
+            5.0,
+            "Toma la raíz cuadrada y luego el recíproco."
+          ]
+        ]
+      },
+      {
+        "title": "Simplificar radicales",
+        "method": "Extrae cuadrados perfectos de la raíz cuadrada. Después puedes sumar términos que tengan la misma raíz. En números reales, √(x²) = valor absoluto de x.",
+        "example": "√72 + √8 = √(36 × 2) + √(4 × 2) = 6√2 + 2√2 = 8√2.",
+        "tasks": [
+          [
+            "Completa √75 − √12 = □√3",
+            3.0,
+            "75 = 25 × 3 y 12 = 4 × 3."
+          ],
+          [
+            "Si x = −7, ¿cuánto vale √(x²)?",
+            7.0,
+            "La raíz cuadrada principal siempre es mayor o igual que cero."
+          ]
+        ]
+      },
+      {
+        "title": "Racionalización y conjugados",
+        "method": "Multiplica numerador y denominador por la misma expresión no nula. El conjugado cambia el signo entre dos términos y convierte su producto en diferencia de cuadrados.",
+        "example": "1/(√5 − 2) = (√5 + 2)/(5 − 4) = √5 + 2.",
+        "tasks": [
+          [
+            "Completa 6/√3 = □√3",
+            2.0,
+            "Multiplica por √3/√3 y divide 6 entre 3."
+          ],
+          [
+            "Para racionalizar 1/(√7 − 2), multiplicas por el conjugado. ¿Qué denominador queda?",
+            3.0,
+            "(√7 − 2)(√7 + 2) = 7 − 4."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Álgebra y factorización",
+    "lessons": [
+      {
+        "title": "Distribuir y reducir",
+        "method": "Distribuye el factor a cada término dentro del paréntesis. Reúne solo términos con las mismas letras y exponentes.",
+        "example": "3(2x − 5) − (x − 4) = 6x − 15 − x + 4 = 5x − 11.",
+        "tasks": [
+          [
+            "En 4(3x − 2) − 5x, ¿qué coeficiente queda delante de x?",
+            7.0,
+            "Agrupa 12x y −5x."
+          ],
+          [
+            "En 2(x − 3) − (3x − 5), ¿cuál es el término constante?",
+            -1.0,
+            "Combina −6 con +5."
+          ]
+        ]
+      },
+      {
+        "title": "Productos notables",
+        "method": "Al elevar un binomio al cuadrado incluye el producto cruzado dos veces. Al multiplicar conjugados los productos cruzados se cancelan.",
+        "example": "(2x − 3)² = 4x² − 12x + 9. En cambio (2x − 3)(2x + 3) = 4x² − 9.",
+        "tasks": [
+          [
+            "Completa (3x + 4)² = 9x² + □x + 16",
+            24.0,
+            "El término central viene de 2 × 3x × 4."
+          ],
+          [
+            "Completa (5x − 2)(5x + 2) = 25x² − □",
+            4.0,
+            "Eleva el segundo término al cuadrado."
+          ]
+        ]
+      },
+      {
+        "title": "Factor común y agrupación",
+        "method": "Extrae el mayor factor que divida cada término. Si tienes cuatro términos, intenta formar dos grupos con un mismo paréntesis.",
+        "example": "3x² + 6x + 5x + 10 = 3x(x + 2) + 5(x + 2) = (3x + 5)(x + 2).",
+        "tasks": [
+          [
+            "Completa 12x³ − 18x² = 6x²(□x − 3)",
+            2.0,
+            "Divide 12x³ entre 6x²."
+          ],
+          [
+            "Completa 2x² + 6x + 5x + 15 = (2x + 5)(x + □)",
+            3.0,
+            "Agrupa como 2x(x + 3) + 5(x + 3)."
+          ]
+        ]
+      },
+      {
+        "title": "Factorizar cuadrados y cubos",
+        "method": "Reconoce la diferencia de cuadrados a² − b² y usa (a − b)(a + b). En una diferencia de cubos usa (a − b)(a² + ab + b²). Para una suma de cubos cambia los dos primeros signos de esos factores.",
+        "example": "x³ + 8 = (x + 2)(x² − 2x + 4). Un trinomio cuadrado perfecto, como x² − 6x + 9, se escribe (x − 3)².",
+        "tasks": [
+          [
+            "Completa 49x² − 16 = (7x − 4)(7x + □)",
+            4.0,
+            "Los dos factores son conjugados."
+          ],
+          [
+            "Completa x³ − 27 = (x − 3)(x² + □x + 9)",
+            3.0,
+            "Usa a = x y b = 3 en la diferencia de cubos."
+          ]
+        ]
+      },
+      {
+        "title": "Trinomios de segundo grado",
+        "method": "En x² + bx + c busca dos números que sumen b y multipliquen c. Con coeficiente principal a distinto de 1, busca dos números que sumen b y multipliquen ac. Separa el término central y agrupa.",
+        "example": "6x² + 7x − 3 = 6x² + 9x − 2x − 3 = 3x(2x + 3) − (2x + 3) = (3x − 1)(2x + 3).",
+        "tasks": [
+          [
+            "Completa x² − x − 12 = (x − 4)(x + □)",
+            3.0,
+            "−4 y 3 suman −1 y multiplican −12."
+          ],
+          [
+            "Completa 6x² + 11x + 3 = (3x + 1)(2x + □)",
+            3.0,
+            "Separa 11x en 9x + 2x y agrupa."
+          ]
+        ]
+      },
+      {
+        "title": "Fracciones algebraicas y restricciones",
+        "method": "Anota qué valores anulan el denominador original. Factoriza y cancela factores completos. Conserva las restricciones aunque desaparezca un factor.",
+        "example": "(x² − 4)/(x − 2) = (x − 2)(x + 2)/(x − 2) = x + 2 para x ≠ 2.",
+        "tasks": [
+          [
+            "¿Qué valor excluye (x² − 9)/(x − 3)?",
+            3.0,
+            "Iguala el denominador original a cero."
+          ],
+          [
+            "Después de simplificar (x² − 9)/(x − 3), evalúa en x = 4.",
+            7.0,
+            "Cancela x − 3. Queda x + 3."
+          ]
+        ]
+      },
+      {
+        "title": "División de polinomios",
+        "method": "Divide los términos principales, multiplica el divisor por el resultado y resta. Baja el siguiente término y repite. Usa ceros para las potencias ausentes.",
+        "example": "Al dividir x² + 3x + 5 entre x + 1, el primer término es x. Resta x² + x y quedan 2x + 5. Resta 2(x + 1). El cociente es x + 2 y el resto es 3.",
+        "tasks": [
+          [
+            "Al dividir x² + 4x + 1 entre x + 2, el cociente es x + □.",
+            2.0,
+            "Tras restar x(x + 2) queda 2x + 1."
+          ],
+          [
+            "¿Qué resto queda en esa división?",
+            -3.0,
+            "Resta 2(x + 2) de 2x + 1."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Ecuaciones y funciones",
+    "lessons": [
+      {
+        "title": "Ecuaciones y despejes",
+        "method": "Mantén la igualdad haciendo la misma operación en ambos lados. En una fórmula, aísla la variable deseada y comprueba cuándo puedes dividir.",
+        "example": "Con v = (s − s₀)/t y t ≠ 0, multiplica por t y suma s₀. Resulta s = s₀ + vt.",
+        "tasks": [
+          [
+            "Resuelve 3(x − 2) = 2x + 7.",
+            13.0,
+            "Distribuye el 3. Resta 2x y suma 6."
+          ],
+          [
+            "Si A = bh/2, A = 30 y b = 12, h vale…",
+            5.0,
+            "Despeja h = 2A/b."
+          ]
+        ]
+      },
+      {
+        "title": "Cuadráticas y completar el cuadrado",
+        "method": "Si un producto vale cero, alguno de sus factores vale cero. Si no ves factores, completa el cuadrado o usa x = (−b ± √(b² − 4ac))/(2a).",
+        "example": "x² − 6x + 5 = 0 equivale a (x − 3)² = 4. Toma ambas raíces. Resulta x = 1 o x = 5.",
+        "tasks": [
+          [
+            "¿Cuál es la raíz mayor de x² − 7x + 10 = 0?",
+            5.0,
+            "Factoriza (x − 2)(x − 5)."
+          ],
+          [
+            "Completa x² + 8x + □ = (x + 4)².",
+            16.0,
+            "Eleva al cuadrado la mitad de 8."
+          ]
+        ]
+      },
+      {
+        "title": "Inecuaciones, intervalos y valor absoluto",
+        "method": "Al multiplicar o dividir una desigualdad por un negativo invierte el signo. El valor absoluto mide distancia. Usa un extremo cerrado si la igualdad está permitida.",
+        "example": "−2x ≥ 6 da x ≤ −3. Por otro lado, abs(x − 1) < 3 significa −3 < x − 1 < 3, es decir −2 < x < 4.",
+        "tasks": [
+          [
+            "Resuelve −3x < 12. Completa x > □.",
+            -4.0,
+            "Divide entre −3 y cambia el sentido."
+          ],
+          [
+            "¿Cuál es el extremo superior de abs(x − 2) ≤ 5?",
+            7.0,
+            "La distancia a 2 puede ser como máximo 5."
+          ]
+        ]
+      },
+      {
+        "title": "Funciones, dominio y composición",
+        "method": "Una función asigna una salida a cada entrada permitida. En una composición trabaja de dentro hacia fuera. En raíces pares el radicando debe ser no negativo. Un denominador debe ser distinto de cero.",
+        "example": "Si f(x) = √(x − 1) y g(x) = 2x, entonces f(g(x)) = √(2x − 1). Su dominio es x ≥ 1/2.",
+        "tasks": [
+          [
+            "Para f y g del ejemplo, calcula g(f(10)).",
+            6.0,
+            "Primero √(10 − 1) = 3."
+          ],
+          [
+            "¿Cuál es el menor x del dominio de √(3x − 12)?",
+            4.0,
+            "Resuelve 3x − 12 ≥ 0."
+          ]
+        ]
+      },
+      {
+        "title": "Gráficas, tramos e inversas",
+        "method": "En y = f(x − h) + k, traslada la gráfica h unidades a la derecha y k hacia arriba. En una función por tramos elige la fórmula que incluye la entrada. Para invertir una función uno a uno, despeja la entrada.",
+        "example": "y = (x − 2)² + 3 tiene vértice (2, 3). Para invertir y = 2x + 3, despeja x = (y − 3)/2.",
+        "tasks": [
+          [
+            "Si f(x) = x² para x < 2 y f(x) = 3x para x ≥ 2, calcula f(2).",
+            6.0,
+            "La igualdad pertenece al segundo tramo."
+          ],
+          [
+            "Si f(x) = 3x − 2, calcula su inversa en 10.",
+            4.0,
+            "Resuelve 3x − 2 = 10."
+          ]
+        ]
+      },
+      {
+        "title": "Pendiente, rectas y sistemas",
+        "method": "Divide el cambio vertical entre el horizontal para obtener la pendiente. Usa y − y₁ = m(x − x₁). Para encontrar la intersección de dos rectas, iguala sus expresiones de y.",
+        "example": "Entre (1, 4) y (3, 10), m = (10 − 4)/(3 − 1) = 3. La recta es y = 3x + 1.",
+        "tasks": [
+          [
+            "Pendiente entre (−1, 5) y (3, −3)",
+            -2.0,
+            "Divide −8 entre 4."
+          ],
+          [
+            "¿En qué x se cruzan y = 2x + 1 e y = 7 − x?",
+            2.0,
+            "Iguala las dos expresiones y resuelve 3x = 6."
+          ]
+        ]
+      },
+      {
+        "title": "Exponenciales y logaritmos",
+        "method": "El logaritmo responde a qué exponente necesita una base positiva distinta de 1 para dar un número positivo. El logaritmo de un producto suma los logaritmos de sus factores.",
+        "example": "log₂(32) = 5 porque 2⁵ = 32. Si 3 elevado a 2x vale 81, como 81 = 3⁴ se cumple 2x = 4.",
+        "tasks": [
+          [
+            "log₃(1/27)",
+            -3.0,
+            "3 elevado a −3 es el recíproco de 27."
+          ],
+          [
+            "Si log₂(x) + log₂(4) = 5, ¿cuánto vale x?",
+            8.0,
+            "Combina en log₂(4x) = 5 y resuelve 4x = 32."
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "title": "Geometría, trigonometría y puente al cálculo",
+    "lessons": [
+      {
+        "title": "Geometría, unidades y semejanza",
+        "method": "En triángulos rectángulos usa a² + b² = c², donde c es la hipotenusa. En figuras semejantes las longitudes escalan por k y las áreas por k².",
+        "example": "Una escalera de 10 m alcanza una altura de 8 m. La base está a √(100 − 64) = 6 m de la pared.",
+        "tasks": [
+          [
+            "Distancia entre (1, 2) y (4, 6)",
+            5.0,
+            "Los desplazamientos son 3 y 4. Usa Pitágoras."
+          ],
+          [
+            "Un cuadrado de 3 cm de lado se amplía al doble. ¿Cuál es la nueva área en cm²?",
+            36.0,
+            "El lado pasa a 6 cm. Eleva al cuadrado."
+          ]
+        ]
+      },
+      {
+        "title": "Radianes y círculo unitario",
+        "method": "Una vuelta completa mide 2π radianes. En el círculo unitario, el punto de ángulo θ es (cos θ, sen θ). Usa el cuadrante para decidir el signo.",
+        "example": "150° = 5π/6. Su ángulo de referencia es 30°. En el segundo cuadrante el coseno es negativo y el seno positivo. Así, sen(150°) = 1/2.",
+        "tasks": [
+          [
+            "Completa 135° = □π/4 radianes.",
+            3.0,
+            "Multiplica 135 por π/180 y simplifica."
+          ],
+          [
+            "¿Cuánto vale cos(π) en el círculo unitario?",
+            -1.0,
+            "Media vuelta te lleva al punto (−1, 0)."
+          ]
+        ]
+      },
+      {
+        "title": "Razones e identidades trigonométricas",
+        "method": "En un triángulo rectángulo, seno = opuesto/hipotenusa y coseno = adyacente/hipotenusa. La tangente es su cociente. Para cualquier ángulo, sen² θ + cos² θ = 1.",
+        "example": "Si sen θ = 3/5 y θ es agudo, cos² θ = 1 − 9/25 = 16/25. El coseno es 4/5 y la tangente es 3/4.",
+        "tasks": [
+          [
+            "Si cos θ = 12/13 y θ es agudo, completa sen θ = □/13.",
+            5.0,
+            "Calcula 169 − 144 y toma la raíz."
+          ],
+          [
+            "Con el mismo ángulo, completa tan θ = 5/□.",
+            12.0,
+            "Divide 5/13 entre 12/13."
+          ]
+        ]
+      },
+      {
+        "title": "Cociente incremental y límites",
+        "method": "El cambio medio de f entre x y x + h es [f(x + h) − f(x)]/h. Conserva h ≠ 0 mientras simplificas. Luego observa a qué valor se acerca cuando h tiende a cero.",
+        "example": "Para f(x) = x², expande (x + h)² − x² = 2xh + h². Divide entre h y queda 2x + h. En x = 3 se acerca a 6.",
+        "tasks": [
+          [
+            "Con f(x) = x², calcula el cambio medio entre x = 2 y x = 5.",
+            7.0,
+            "Divide 25 − 4 entre 5 − 2."
+          ],
+          [
+            "Para f(x) = x², ¿a qué valor se acerca el cambio medio en x = 4 cuando h tiende a cero?",
+            8.0,
+            "Sustituye x = 4 en 2x + h."
+          ]
+        ]
+      },
+      {
+        "title": "Áreas y sumas de rectángulos",
+        "method": "Para estimar un área bajo una función positiva, divide el intervalo en partes. Multiplica el ancho de cada parte por la altura elegida y suma las áreas. El extremo elegido cambia la aproximación.",
+        "example": "Para f(x) = x en [0, 2], dos rectángulos de ancho 1 con extremos derechos dan 1 × 1 + 1 × 2 = 3. Con extremos izquierdos dan 0 + 1 = 1. El área exacta del triángulo es 2.",
+        "tasks": [
+          [
+            "Para f(x) = x en [0, 4], suma cuatro rectángulos de ancho 1 usando extremos derechos.",
+            10.0,
+            "Suma las alturas 1 + 2 + 3 + 4 y multiplica por el ancho."
+          ],
+          [
+            "¿Cuánto mide el área exacta de ese triángulo?",
+            8.0,
+            "Base por altura entre dos. La base y la altura miden 4."
+          ]
+        ]
+      }
+    ]
+  }
+];
+
+function renderPrep() {
+  const panel = $('#tab-learn');
+  const course = PREP.flatMap(group => group.lessons);
+  const completed = lesson => (S.prep[lesson.title] || 0) >= lesson.tasks.length;
+  const total = course.filter(completed).length;
+  panel.innerHTML = '<button class="back" id="prepBack">‹ Lecciones</button><h1>Precálculo</h1>' +
+    '<p class="lead2">Haz las cuentas a tu ritmo. Cada técnica incluye un ejemplo y dos ejercicios con pizarra.</p>' +
+    '<p class="note">' + total + ' de ' + course.length + ' técnicas completadas</p>' +
+    PREP.map(group => '<h2>' + group.title + '</h2><div class="lgroup">' +
+      group.lessons.map(lesson => '<button class="litem press" data-prep="' + course.indexOf(lesson) + '"><span class="n num">' +
+        (completed(lesson) ? '✓' : course.indexOf(lesson) + 1) + '</span><span class="t">' + lesson.title + '</span></button>').join('') + '</div>').join('');
+  $('#prepBack').onclick = renderLessons;
+  panel.querySelectorAll('[data-prep]').forEach(button => {
+    button.onclick = () => {
+      const index = Number(button.dataset.prep);
+      const lesson = course[index];
+      openPrep(index, completed(lesson) ? 0 : S.prep[lesson.title] || 0);
+    };
+  });
+  window.scrollTo(0, 0);
+}
+
+function openPrep(index, step) {
+  const course = PREP.flatMap(group => group.lessons);
+  const lesson = course[index];
+  const [question, answer, hint] = lesson.tasks[step];
+  $('#tab-learn').innerHTML = '<button class="back" id="prepBack">‹ Ruta de precálculo</button><h1><small>Precálculo</small>' + lesson.title +
+    '</h1><p>' + lesson.method + '</p><h2>Ejemplo resuelto</h2><p>' + lesson.example +
+    '</p><h2>Ejercicio ' + (step + 1) + ' de ' + lesson.tasks.length + '</h2><form id="prepForm"><label for="prepAnswer">' + question +
+    '</label><details open><summary>Pizarra para tus cuentas</summary><svg id="prepBoard" viewBox="0 0 320 180" aria-label="Pizarra para dibujar con el dedo"></svg>' +
+    '<button type="button" class="linkbtn" id="prepUndo">Deshacer trazo</button></details><div class="prep-input"><input id="prepAnswer" inputmode="decimal" autocomplete="off" placeholder="Tu respuesta" required>' +
+    '<button type="button" class="linkbtn" id="prepSign" aria-label="Cambiar signo">±</button></div><button class="startcard press" id="prepCheck">Comprobar</button></form>' +
+    '<details><summary>Ver una pista</summary><p>' + hint + '</p></details><p role="status" id="prepFeedback"></p><button id="prepNext" class="startcard press" hidden></button>';
+  $('#prepBack').onclick = renderPrep;
+  const input = $('#prepAnswer');
+  $('#prepSign').onclick = () => { input.value = input.value.startsWith('-') ? input.value.slice(1) : '-' + input.value; input.focus(); };
+  $('#prepForm').onsubmit = event => {
+    event.preventDefault();
+    const value = input.value.trim().replace('−', '-').replace(',', '.');
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(value) || Number(value) !== answer) {
+      $('#prepFeedback').textContent = 'Revisa tu cuenta. ' + hint;
+      input.focus();
+      return;
+    }
+    S.prep[lesson.title] = Math.max(S.prep[lesson.title] || 0, step + 1);
+    save();
+    const last = step + 1 === lesson.tasks.length;
+    $('#prepFeedback').textContent = (last ? 'Técnica completada. ' : 'Correcto. ') + hint;
+    $('#prepCheck').hidden = true;
+    input.readOnly = true;
+    $('#prepSign').disabled = true;
+    const next = $('#prepNext');
+    next.hidden = false;
+    next.textContent = !last ? 'Segundo ejercicio' : index + 1 < course.length ? 'Siguiente técnica' : 'Volver a la ruta';
+    next.onclick = () => {
+      if (!last) openPrep(index, step + 1);
+      else if (index + 1 < course.length) openPrep(index + 1, 0);
+      else renderPrep();
+    };
+    next.focus();
+  };
+  wirePrepBoard();
+  window.scrollTo(0, 0);
+}
+
+function wirePrepBoard() {
+  const board = $('#prepBoard');
+  let stroke = null;
+  let pointer = null;
+  function addPoint(event) {
+    const point = board.createSVGPoint();
+    point.x = event.clientX;
+    point.y = event.clientY;
+    const pt = point.matrixTransform(board.getScreenCTM().inverse());
+    stroke.points.appendItem(pt);
+  }
+  board.onpointerdown = event => {
+    if (pointer !== null) return;
+    pointer = event.pointerId;
+    board.setPointerCapture(pointer);
+    stroke = document.createElementNS(board.namespaceURI, 'polyline');
+    board.append(stroke);
+    addPoint(event);
+    addPoint(event);
+  };
+  board.onpointermove = event => { if (event.pointerId === pointer) addPoint(event); };
+  board.onlostpointercapture = () => { pointer = null; stroke = null; };
+  $('#prepUndo').onclick = () => board.lastElementChild?.remove();
+}
+
 let curLesson = null;
 function renderLessons() {
   curLesson = null;
@@ -1468,11 +2120,13 @@ function renderLessons() {
   const done = L.filter(l => (S.lessons[l.id] || 0) >= 8).length;
   const chev = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>';
   $('#tab-learn').innerHTML = `<h1><small>Pista de cálculo · aprende la técnica, luego practícala</small>Lecciones</h1>
+    <button id="openPrep" class="startcard press"><b>Precálculo</b><span>Cuentas a mano, álgebra, funciones y trigonometría</span></button>
     <div class="lprog"><span class="num">${done}/${L.length}</span><span class="bar"><span style="width:${done / L.length * 100}%"></span></span><span>completadas</span></div>
     <h2>Técnicas</h2><div class="lgroup">${L.map((l, i) => {
       const ok = (S.lessons[l.id] || 0) >= 8;
       return `<button class="litem press${ok ? ' done' : ''}" data-lesson="${l.id}"><span class="n num">${ok ? '✓' : i + 1}</span><span><span class="t">${l.title}</span><span class="d">${l.desc}</span></span>${chev}</button>`;
     }).join('')}</div>`;
+  $('#openPrep').onclick = renderPrep;
   $('#tab-learn').classList.remove('enter'); void $('#tab-learn').offsetWidth; $('#tab-learn').classList.add('enter');
 }
 function openLesson(id) {
@@ -1714,6 +2368,7 @@ window.cuantiBack = () => {
   if (R) { finishReason(); return true; }
   if (!$('#result').hidden) { $('#rHome').click(); return true; }
   if (!$('#rres').hidden) { $('#rrHome').click(); return true; }
+  if (!$('#tab-learn').hidden && $('#prepBack')) { $('#prepBack').click(); return true; }
   if (curLesson && (!$('#tab-learn').hidden || !$('#tab-more').hidden)) { $('#lBack').click(); return true; }
   if (!$('#tab-more').hidden && moreView !== 'menu') { renderMore('menu'); return true; }
   if ($('#tab-reason').hidden) { goTab('reason'); return true; }
