@@ -431,7 +431,7 @@
 
 <script>
 'use strict';
-const APP_VERSION = '2.2.0'; // súbela en cada cambio: así los teléfonos detectan la versión nueva
+const APP_VERSION = '2.3.0'; // súbela en cada cambio: así los teléfonos detectan la versión nueva
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -1497,7 +1497,9 @@ const PREP = [
             244.0,
             "Reagrupa 702 como 6 centenas, 9 decenas y 12 unidades."
           ]
-        ]
+        ],
+        "property": "Diez unidades de una posición equivalen a una unidad de la posición siguiente.",
+        "condition": "Alinea las posiciones decimales; al reagrupar se conserva el valor total."
       },
       {
         "title": "Multiplicación larga",
@@ -1514,7 +1516,9 @@ const PREP = [
             1222.0,
             "Suma los productos parciales 282 y 940."
           ]
-        ]
+        ],
+        "property": "a(b + c) = ab + ac. Cada fila es un producto parcial ponderado por su posición.",
+        "condition": "Una cifra en las decenas aporta diez veces el producto por esa cifra."
       },
       {
         "title": "División larga",
@@ -1531,7 +1535,9 @@ const PREP = [
             103.0,
             "Tras dividir el 8, en el 2 cabe cero veces. Baja el 4 y divide 24 entre 8."
           ]
-        ]
+        ],
+        "property": "Para enteros n ≥ 0 y d > 0 existen cociente q y resto r únicos con n = dq + r y 0 ≤ r < d.",
+        "condition": "Comprueba el cociente multiplicando y sumando el resto."
       },
       {
         "title": "Signos y orden de operaciones",
@@ -1548,7 +1554,9 @@ const PREP = [
             22.0,
             "Calcula 16 − (−6)."
           ]
-        ]
+        ],
+        "property": "El producto de dos negativos es positivo. El opuesto de un producto se puede escribir cambiando el signo de un único factor.",
+        "condition": "La potencia se aplica antes del signo exterior: −a² y (−a)² pueden ser distintos."
       },
       {
         "title": "Decimales y porcentajes",
@@ -1565,7 +1573,9 @@ const PREP = [
             7.2,
             "Suma el 10 % (4,8) y el 5 % (2,4)."
           ]
-        ]
+        ],
+        "property": "Una variación proporcional de tasa r multiplica por 1 + r. Variaciones sucesivas multiplican sus factores.",
+        "condition": "Cada porcentaje se calcula sobre la base vigente en ese paso."
       },
       {
         "title": "Divisibilidad y fracciones equivalentes",
@@ -1582,7 +1592,9 @@ const PREP = [
             3.0,
             "Divide el numerador y el denominador entre 14."
           ]
-        ]
+        ],
+        "property": "Multiplicar o dividir ambos términos de una fracción por el mismo número no nulo conserva su valor.",
+        "condition": "Una fracción de enteros queda irreducible cuando numerador y denominador son coprimos."
       },
       {
         "title": "Sumar y restar fracciones",
@@ -1599,7 +1611,9 @@ const PREP = [
             8.0,
             "21/30 − 5/30 = 16/30. Simplifica."
           ]
-        ]
+        ],
+        "property": "a/b ± c/d = (ad ± bc)/(bd). El mínimo común múltiplo también sirve como denominador común.",
+        "condition": "b y d deben ser distintos de cero. Suma numeradores solo después de igualar denominadores."
       },
       {
         "title": "Multiplicar y dividir fracciones",
@@ -1616,7 +1630,9 @@ const PREP = [
             6.0,
             "Invierte 15/4. Simplifica 5/15 y 4/8 antes de multiplicar."
           ]
-        ]
+        ],
+        "property": "(a/b)(c/d) = ac/(bd). Dividir por c/d equivale a multiplicar por d/c.",
+        "condition": "Además de denominadores no nulos, al dividir se exige c ≠ 0."
       }
     ]
   },
@@ -1638,7 +1654,9 @@ const PREP = [
             9.0,
             "Suma los exponentes de la base común."
           ]
-        ]
+        ],
+        "property": "xᵐxⁿ = xᵐ⁺ⁿ; xᵐ/xⁿ = xᵐ⁻ⁿ; (xᵐ)ⁿ = xᵐⁿ, donde el último exponente es el producto m·n.",
+        "condition": "Para exponentes enteros negativos o para dividir por una potencia exige base no nula."
       },
       {
         "title": "Exponentes cero, negativos y fraccionarios",
@@ -1655,7 +1673,9 @@ const PREP = [
             5.0,
             "Toma la raíz cuadrada y luego el recíproco."
           ]
-        ]
+        ],
+        "property": "Para x > 0, x⁰ = 1, x⁻ⁿ = 1/xⁿ y x elevado a m/n es la raíz n-ésima de x elevada a m.",
+        "condition": "En los reales, una base negativa requiere revisar el denominador del exponente racional reducido."
       },
       {
         "title": "Simplificar radicales",
@@ -1672,7 +1692,9 @@ const PREP = [
             7.0,
             "La raíz cuadrada principal siempre es mayor o igual que cero."
           ]
-        ]
+        ],
+        "property": "Para a,b ≥ 0, √(ab) = √a√b. Para x real, √(x²) = abs(x).",
+        "condition": "La raíz cuadrada principal es no negativa. Una raíz de suma generalmente no se distribuye."
       },
       {
         "title": "Racionalización y conjugados",
@@ -1689,7 +1711,9 @@ const PREP = [
             3.0,
             "(√7 − 2)(√7 + 2) = 7 − 4."
           ]
-        ]
+        ],
+        "property": "(u−v)(u+v) = u²−v². Multiplicar una fracción por un conjugado sobre sí mismo conserva su valor.",
+        "condition": "Verifica que los denominadores y el factor por el que amplías sean distintos de cero."
       }
     ]
   },
@@ -1711,7 +1735,9 @@ const PREP = [
             -1.0,
             "Combina −6 con +5."
           ]
-        ]
+        ],
+        "property": "a(b+c) = ab+ac. Para términos semejantes, ax+bx = (a+b)x.",
+        "condition": "Solo se combinan directamente términos con idéntica parte literal y exponentes."
       },
       {
         "title": "Productos notables",
@@ -1728,7 +1754,9 @@ const PREP = [
             4.0,
             "Eleva el segundo término al cuadrado."
           ]
-        ]
+        ],
+        "property": "(a±b)² = a² ± 2ab + b² y (a+b)(a−b) = a²−b².",
+        "condition": "En el cuadrado de una suma o resta aparece un término cruzado."
       },
       {
         "title": "Factor común y agrupación",
@@ -1745,7 +1773,9 @@ const PREP = [
             3.0,
             "Agrupa como 2x(x + 3) + 5(x + 3)."
           ]
-        ]
+        ],
+        "property": "ab+ac = a(b+c). Si varios grupos contienen el mismo paréntesis, ese paréntesis también actúa como factor común.",
+        "condition": "Después de extraer factores, distribuye de nuevo para comprobar la igualdad."
       },
       {
         "title": "Factorizar cuadrados y cubos",
@@ -1762,7 +1792,9 @@ const PREP = [
             3.0,
             "Usa a = x y b = 3 en la diferencia de cubos."
           ]
-        ]
+        ],
+        "property": "a³−b³ = (a−b)(a²+ab+b²) y a³+b³ = (a+b)(a²−ab+b²).",
+        "condition": "Reconoce primero potencias perfectas y conserva los signos del término cruzado."
       },
       {
         "title": "Trinomios de segundo grado",
@@ -1779,7 +1811,9 @@ const PREP = [
             3.0,
             "Separa 11x en 9x + 2x y agrupa."
           ]
-        ]
+        ],
+        "property": "Si r y s son las raíces, ax²+bx+c = a(x−r)(x−s), r+s = −b/a y rs = c/a.",
+        "condition": "Se exige a ≠ 0. Si el discriminante es negativo las raíces no son reales."
       },
       {
         "title": "Fracciones algebraicas y restricciones",
@@ -1796,7 +1830,9 @@ const PREP = [
             7.0,
             "Cancela x − 3. Queda x + 3."
           ]
-        ]
+        ],
+        "property": "Un factor común no nulo se puede cancelar en numerador y denominador.",
+        "condition": "Las exclusiones del denominador original siguen siendo parte del dominio tras simplificar."
       },
       {
         "title": "División de polinomios",
@@ -1813,7 +1849,9 @@ const PREP = [
             -3.0,
             "Resta 2(x + 2) de 2x + 1."
           ]
-        ]
+        ],
+        "property": "P = DQ + R, con R cero o de grado menor que D. Al dividir por x−p, el resto es P(p).",
+        "condition": "El divisor debe ser un polinomio no nulo."
       }
     ]
   },
@@ -1835,7 +1873,9 @@ const PREP = [
             5.0,
             "Despeja h = 2A/b."
           ]
-        ]
+        ],
+        "property": "Sumar la misma expresión a ambos miembros, o multiplicarlos por una constante no nula, conserva las soluciones.",
+        "condition": "Si divides por una expresión con incógnita, estudia por separado el caso en que vale cero."
       },
       {
         "title": "Cuadráticas y completar el cuadrado",
@@ -1852,7 +1892,9 @@ const PREP = [
             16.0,
             "Eleva al cuadrado la mitad de 8."
           ]
-        ]
+        ],
+        "property": "Para ax²+bx+c = 0, las raíces son (−b ± √(b²−4ac))/(2a).",
+        "condition": "a ≠ 0. El discriminante determina si hay dos raíces reales distintas, una doble o dos complejas conjugadas."
       },
       {
         "title": "Inecuaciones, intervalos y valor absoluto",
@@ -1869,7 +1911,9 @@ const PREP = [
             7.0,
             "La distancia a 2 puede ser como máximo 5."
           ]
-        ]
+        ],
+        "property": "Para r > 0, abs(x−p) < r equivale a p−r < x < p+r.",
+        "condition": "Si multiplicas o divides una desigualdad por un negativo, invierte el sentido."
       },
       {
         "title": "Funciones, dominio y composición",
@@ -1886,7 +1930,9 @@ const PREP = [
             4.0,
             "Resuelve 3x − 12 ≥ 0."
           ]
-        ]
+        ],
+        "property": "(f ∘ g)(x) = f(g(x)). Su dominio exige que x pertenezca al dominio de g y que g(x) pertenezca al de f.",
+        "condition": "Comprueba denominadores, radicales pares y logaritmos después de componer."
       },
       {
         "title": "Gráficas, tramos e inversas",
@@ -1903,7 +1949,9 @@ const PREP = [
             4.0,
             "Resuelve 3x − 2 = 10."
           ]
-        ]
+        ],
+        "property": "y = f(x−h)+k traslada la gráfica por (h,k). Una inversa satisface f⁻¹(f(x)) = x en el dominio original.",
+        "condition": "Para tener una inversa como función, cada salida en la imagen debe corresponder a una sola entrada."
       },
       {
         "title": "Pendiente, rectas y sistemas",
@@ -1920,7 +1968,9 @@ const PREP = [
             2.0,
             "Iguala las dos expresiones y resuelve 3x = 6."
           ]
-        ]
+        ],
+        "property": "La pendiente es Δy/Δx y la forma punto-pendiente es y−y₀ = m(x−x₀).",
+        "condition": "Una recta vertical tiene Δx = 0 y no admite pendiente finita."
       },
       {
         "title": "Exponenciales y logaritmos",
@@ -1937,7 +1987,9 @@ const PREP = [
             8.0,
             "Combina en log₂(4x) = 5 y resuelve 4x = 32."
           ]
-        ]
+        ],
+        "property": "logᵦ(uv) = logᵦu + logᵦv y logᵦ(uʳ) = r logᵦu. La exponencial de base b y su logaritmo son inversos.",
+        "condition": "Para estas reglas reales usa u,v > 0 y b > 0, b ≠ 1."
       }
     ]
   },
@@ -1959,7 +2011,9 @@ const PREP = [
             36.0,
             "El lado pasa a 6 cm. Eleva al cuadrado."
           ]
-        ]
+        ],
+        "property": "En un triángulo rectángulo, c² = a²+b² para la hipotenusa c. Las áreas de figuras semejantes escalan por el cuadrado de la razón de longitudes.",
+        "condition": "Expresa las longitudes en la misma unidad antes de sumarlas o elevarlas al cuadrado."
       },
       {
         "title": "Radianes y círculo unitario",
@@ -1976,7 +2030,9 @@ const PREP = [
             -1.0,
             "Media vuelta te lleva al punto (−1, 0)."
           ]
-        ]
+        ],
+        "property": "θ = s/r relaciona arco y radio. En el círculo unitario el punto es (cos θ, sen θ). Una vuelta equivale a 2π radianes.",
+        "condition": "Usa θ en radianes en la fórmula del arco y respeta el signo de cada coordenada según el cuadrante."
       },
       {
         "title": "Razones e identidades trigonométricas",
@@ -1993,7 +2049,9 @@ const PREP = [
             12.0,
             "Divide 5/13 entre 12/13."
           ]
-        ]
+        ],
+        "property": "sen²θ + cos²θ = 1; tan θ = sen θ/cos θ. El seno es impar y el coseno es par.",
+        "condition": "La tangente requiere cos θ ≠ 0. Al extraer una raíz, determina su signo con el cuadrante."
       },
       {
         "title": "Cociente incremental y límites",
@@ -2010,7 +2068,9 @@ const PREP = [
             8.0,
             "Sustituye x = 4 en 2x + h."
           ]
-        ]
+        ],
+        "property": "La derivada en p es el límite de [f(p+h)−f(p)]/h cuando h tiende a cero, si existe y es finito.",
+        "condition": "Mantén h ≠ 0 mientras simplificas. Para una derivada bilateral, ambos lados deben dar el mismo valor."
       },
       {
         "title": "Áreas y sumas de rectángulos",
@@ -2027,7 +2087,9 @@ const PREP = [
             8.0,
             "Base por altura entre dos. La base y la altura miden 4."
           ]
-        ]
+        ],
+        "property": "Una suma de Riemann acumula f(xᵢ)Δxᵢ. Para f continua en un intervalo cerrado converge a la integral al reducir el ancho máximo a cero.",
+        "condition": "Fija cómo eliges la altura en cada tramo. Los valores negativos contribuyen con signo a la integral."
       }
     ]
   }
@@ -2146,6 +2208,273 @@ const prepExtensions = {
       d-a, a, `Al dividir se obtienen ${q} cajas y sobran ${a} piezas. Calcula ${d} − ${a}.`];
   }
 };
+// Cada ficha conecta el concepto y sus condiciones con una familia de ejercicios.
+// Los ejemplos usan el mismo procedimiento con valores concretos.
+function mathTopic(title, concept, property, condition, exercise) {
+  const generate = ({a, b, c}) => exercise(a, b, c);
+  const [question, answer, , solution] = exercise(3, 5, 2);
+  prepFamilies[title] = generate;
+  return { title, method: concept, property, condition,
+    example: question + ' ' + solution + ' Resultado: ' + String(answer).replace('.', ',') + '.', tasks: [] };
+}
+
+PREP.push(
+  {title: 'Colegio · álgebra, geometría y datos', lessons: [
+    mathTopic('Conmutativa, asociativa y distributiva',
+      'Cambiar el orden, cambiar los grupos y repartir un factor son tres operaciones distintas.',
+      'a + b = b + a; (ab)c = a(bc); a(b + c) = ab + ac. El 0 es neutro para la suma y el 1 para el producto.',
+      'La resta y la división no son conmutativas. Por ejemplo, 8 − 3 y 3 − 8 tienen signos opuestos.',
+      (a,b,c) => [`Reduce ${a}(${b}x + ${c}) − ${a}(${b-1}x − ${c}). Evalúa en x = ${b}.`,a*(b+2*c),a*b,`Saca factor común ${a}. Dentro queda x + ${2*c}; sustituye x = ${b}.`]),
+    mathTopic('Conjuntos e inclusión-exclusión',
+      'La unión reúne a quienes pertenecen a uno o ambos conjuntos. La intersección reúne a quienes pertenecen a ambos.',
+      '|A ∪ B| = |A| + |B| − |A ∩ B|. Restar la intersección corrige el doble conteo.',
+      'La fórmula de conteo requiere conjuntos finitos. Antes de sumar grupos, comprueba si se solapan.',
+      (a,b,c) => [`En un grupo de ${2*a+b+c}, estudian inglés ${a+c} y francés ${b+c}. Hay ${c} que estudian ambos. ¿Cuántos no estudian ninguno?`,a,a+c,`La unión tiene ${a+c} + ${b+c} − ${c} = ${a+b+c} personas. Resta esa unión del total.`]),
+    mathTopic('Progresiones aritméticas y geométricas',
+      'En una progresión aritmética el salto es constante. En una geométrica es constante el factor entre términos.',
+      'Aritmética: uₙ = u₁ + (n−1)d y Sₙ = n(u₁ + uₙ)/2. Geométrica: uₙ = u₁rⁿ⁻¹ y Sₙ = u₁(1−rⁿ)/(1−r).',
+      'La fórmula geométrica del cociente supone r ≠ 1. Para r = 1 la suma es n veces el primer término.',
+      (a,b,c) => [`Una sucesión empieza en ${a} y aumenta ${b} por paso. Suma los primeros ${c} términos.`,c*(2*a+(c-1)*b)/2,c*a,`El último es ${a+(c-1)*b}. Multiplica el promedio del primero y el último por ${c}.`]),
+    mathTopic('Combinaciones y principio multiplicativo',
+      'Contar por etapas evita enumerar todos los resultados. El orden importa en una lista y deja de importar al formar un comité.',
+      'Para k elecciones ordenadas sin repetición hay n!/(n−k)! posibilidades. Al dividir por k! se obtiene la combinación.',
+      'Se requiere 0 ≤ k ≤ n y que cada elemento sea distinguible. Si se permite repetir, cambia el conteo.',
+      (a,b) => [`De ${a+b} personas se eligen dos delegados sin cargos distintos. ¿Cuántas parejas hay?`,(a+b)*(a+b-1)/2,(a+b)*(a+b-1),`Cuenta ${a+b} opciones para la primera y ${a+b-1} para la segunda. Divide por 2 para quitar el doble conteo.`]),
+    mathTopic('Probabilidad condicional e independencia',
+      'Una condición reduce el espacio de resultados. La probabilidad se vuelve a calcular dentro del grupo que cumple esa condición.',
+      'P(A|B) = P(A ∩ B)/P(B). Si A y B son independientes, P(A ∩ B) = P(A)P(B).',
+      'La condición debe tener probabilidad positiva. Extraer sin reemplazo generalmente cambia la probabilidad del siguiente resultado.',
+      (a,b,c) => [`En una urna hay ${a+c} fichas rojas y ${b} azules. Se extraen ${c} rojas sin reemplazo. Escribe la probabilidad de otra roja como N/${a+b}. ¿Cuánto vale N?`,a,a+c,`Quedan ${a} rojas y ${b} azules. La probabilidad condicional usa las fichas restantes.`]),
+    mathTopic('Media, varianza y transformaciones',
+      'La media describe el centro. La varianza mide la media de las desviaciones cuadráticas respecto al centro.',
+      'Si Y = aX + b, entonces E[Y] = aE[X] + b y Var(Y) = a²Var(X). La desviación estándar se multiplica por |a|.',
+      'Sumar una constante desplaza todos los datos por igual. Distingue varianza poblacional y estimación muestral al calcularla desde datos.',
+      (a,b,c) => [`Un conjunto tiene varianza ${c}. Cada dato se transforma en ${a}x + ${b}. ¿Cuál es la nueva varianza?`,a*a*c,a*c,`El desplazamiento no afecta la dispersión. Multiplica ${c} por ${a}².`]),
+    mathTopic('Ángulos, polígonos y semejanza',
+      'Las diagonales trazadas desde un vértice dividen un polígono convexo en triángulos. La semejanza conserva ángulos y proporciones.',
+      'Los ángulos interiores de un polígono convexo de n lados suman (n−2)180°. En figuras semejantes de escala k, perímetros, áreas y volúmenes escalan por k, k² y k³.',
+      'Solo en un polígono equiángulo puede obtenerse cada ángulo dividiendo la suma entre n.',
+      (a,b,c) => [`En un polígono convexo de ${a+3} lados, todos los ángulos salvo dos suman ${(a+1)*180-100-b-c}°. Uno de los dos mide ${100+b}°. ¿Cuánto mide el otro?`,c,c+180,`La suma total es ${(a+1)*180}°. Resta los ángulos conocidos y luego ${100+b}°.`]),
+    mathTopic('Números complejos y conjugados',
+      'Un complejo z = x + yi tiene parte real x y parte imaginaria y. El conjugado refleja el punto respecto al eje real.',
+      'i² = −1 y z por su conjugado vale x² + y² = |z|². El módulo de un producto es el producto de los módulos.',
+      'Para dividir por un complejo se multiplica por su conjugado y se exige denominador distinto de cero.',
+      (a,b,c) => [`Si z = ${a} + ${b}i, calcula el módulo al cuadrado de ${c}z.`,c*c*(a*a+b*b),c*(a*a+b*b),`Suma ${a}² y ${b}². Al multiplicar z por ${c}, el módulo al cuadrado lleva el factor ${c}².`])
+  ]},
+  {title: 'Cálculo · límites y continuidad', lessons: [
+    mathTopic('Límites laterales y continuidad',
+      'El límite describe a qué valor se acercan las salidas cuando la entrada se acerca a un punto. El valor exacto de la función en ese punto se comprueba por separado.',
+      'Un límite bilateral finito existe cuando coinciden ambos límites laterales. Hay continuidad en x = p si ese límite además coincide con f(p).',
+      'Una fórmula diferente en un único punto puede crear una discontinuidad removible.',
+      (a,b,c) => [`Para x < ${c}, f(x) = ${a}x + ${b}; para x ≥ ${c}, f(x) = ${b}x + k. Halla k para que sea continua.`,a*c+b-b*c,a*c+b,`El lado izquierdo llega a ${a*c+b}. Iguala ${b*c} + k a ese valor.`]),
+    mathTopic('Límites al infinito y asíntotas',
+      'Una asíntota horizontal describe el comportamiento lejano de la gráfica. La función puede cruzarla a una distancia finita.',
+      'En un cociente de polinomios del mismo grado, el límite al infinito es el cociente de los coeficientes principales.',
+      'Si el grado de arriba es menor, el límite es cero. Si es mayor, compara los términos dominantes o divide los polinomios.',
+      (a,b,c) => [`Calcula el límite al infinito de (${a*b}x² + ${c}x)/(${b}x² − ${a}).`,a,a*b,`Divide arriba y abajo por x². Los términos con 1/x y 1/x² tienden a cero; queda ${a*b}/${b}.`]),
+    mathTopic('Teorema del sándwich y límites trigonométricos',
+      'Si una función queda atrapada entre otras dos que llegan al mismo número, comparte su límite.',
+      'Cerca de cero, sen(t)/t tiende a 1. De ahí que sen(kt)/t tienda a k para k constante.',
+      'La identidad usa radianes. Para transformar el cociente, multiplica y divide por la misma constante no nula.',
+      (a,b,c) => [`Calcula el límite de ${a} sen(${b}x)/(${c}x) cuando x → 0. Escribe el resultado multiplicado por ${c}.`,a*b,a,`Introduce ${b}x en el denominador del seno. Ese cociente tiende a 1 y queda el factor ${a*b}/${c}.`]),
+    mathTopic('Valor intermedio y bisección',
+      'Una función continua recorre todos los valores intermedios entre sus extremos. La bisección conserva un intervalo con cambio de signo y lo parte a la mitad.',
+      'Si f(l) y f(r) tienen signos opuestos y f es continua en [l,r], existe al menos una raíz interior. Tras k particiones, el ancho es (r−l)/2ᵏ.',
+      'El cambio de signo garantiza existencia, no unicidad. Sin continuidad podría haber un salto sobre cero.',
+      (a,b,c) => [`Partes de un intervalo [${a}, ${a+b*2**(c%4+2)}] con una raíz. Después de ${c%4+2} bisecciones, ¿cuál es el ancho?`,b,b*2,`Resta los extremos y divide el ancho inicial por 2 elevado a ${c%4+2}.`])
+  ]},
+  {title: 'Cálculo · derivadas y aplicaciones', lessons: [
+    mathTopic('Linealidad y regla de la potencia',
+      'La derivada mide la tasa instantánea de cambio y la pendiente de la tangente. La derivada de una constante es cero.',
+      '(af + bg)′ = af′ + bg′. Para una potencia, (xⁿ)′ = nxⁿ⁻¹.',
+      'Las funciones deben ser derivables en el punto. Con exponentes fraccionarios o negativos revisa el dominio antes de evaluar.',
+      (a,b,c) => [`Para f(x) = ${a}x³ − ${b}x + 7, calcula f′(${c}).`,3*a*c*c-b,3*a*c*c+b,`Deriva término a término: f′(x) = ${3*a}x² − ${b}. Sustituye x = ${c}.`]),
+    mathTopic('Regla del producto',
+      'Cuando cambian dos factores, cada uno contribuye al cambio del producto. Derivar solo uno omite la otra contribución.',
+      '(uv)′ = u′v + uv′. En cada sumando se deriva un solo factor.',
+      'Ambos factores deben ser derivables en el punto. El producto u′v′ por sí solo no representa la derivada.',
+      (a,b,c) => [`Halla f′(${c}) si f(x) = (x + ${a})(x² + ${b}).`,c*c+b+(c+a)*2*c,(c+a)*2*c,`Las contribuciones son 1 × ${c*c+b} y ${c+a} × ${2*c}. Súmalas.`]),
+    mathTopic('Regla del cociente',
+      'En un cociente cambia tanto lo que se reparte como el divisor. El cambio del divisor entra con signo negativo.',
+      '(u/v)′ = (u′v − uv′)/v².',
+      'Se requiere v ≠ 0 y derivabilidad de ambos términos. Conserva el orden de la resta.',
+      (a,b,c) => [`Para f(x) = (${a}x + ${b})/(x + ${c}), calcula ${(c+1)**2} × f′(1).`,a*c-b,a*c+b,`Al expandir el numerador se cancela el término en x y queda ${a} × ${c} − ${b}. El factor pedido cancela el denominador.`]),
+    mathTopic('Regla de la cadena',
+      'Una composición transmite el cambio desde la función interior hasta la exterior.',
+      'Si y = f(g(x)), entonces y′ = f′(g(x))g′(x). La regla se puede aplicar varias veces.',
+      'Evalúa la derivada exterior en g(x), y multiplica por la derivada interior en x.',
+      (a,b,c) => [`Calcula la derivada de (${a}x − ${b})³ en x = ${c}.`,3*a*(a*c-b)**2,3*a*(a*c-b)**2+a,`La derivada es 3(${a}x − ${b})² × ${a}. En ese punto el interior vale ${a*c-b}.`]),
+    mathTopic('Derivadas exponenciales, logarítmicas y trigonométricas',
+      'La exponencial natural tiene una tasa de cambio igual a su valor. El logaritmo natural invierte esa función.',
+      '(eᵘ)′ = eᵘu′; (ln u)′ = u′/u; (sen u)′ = cos(u)u′; (cos u)′ = −sen(u)u′.',
+      'Para ln(u) real, u debe ser positivo. Las fórmulas trigonométricas de derivación usan radianes.',
+      (a,b,c) => [`Calcula f′(0) para f(x) = ${a}e^(${b}x) + ${c}sen(x).`,a*b+c,a+c,`Deriva ambas composiciones. En cero, e⁰ = 1 y cos(0) = 1. Suma ${a*b} y ${c}.`]),
+    mathTopic('Derivación implícita y tasas relacionadas',
+      'Una ecuación puede vincular dos magnitudes sin despejar ninguna. Al derivar respecto al tiempo, ambas pueden cambiar.',
+      'Si x² + y² permanece constante, entonces 2x·dx/dt + 2y·dy/dt = 0.',
+      'Para despejar dy/dt así se requiere y ≠ 0. Sustituye las magnitudes instantáneas después de derivar.',
+      (a,b,c) => [`x² + y² permanece constante. En un instante x = ${a}, y = ${b}, dx/dt = ${b*c}. Halla dy/dt.`,-a*c,a*c,`Despeja −x(dx/dt)/y. El factor ${b} se cancela.`]),
+    mathTopic('Tangente y aproximación lineal',
+      'Cerca de un punto conocido, la recta tangente aproxima la gráfica mediante su altura y pendiente locales.',
+      'L(p + h) = f(p) + f′(p)h. La diferencial es df = f′(p)dx.',
+      'Cuanto más lejos del punto de contacto, más puede influir la curvatura. La aproximación puede diferir del valor exacto.',
+      (a,b,c) => [`f(x) = ${a}x². Usa su tangente en x = ${b} para estimar f(${b} + ${c}/100). Da la estimación multiplicada por 100.`,100*a*b*b+2*a*b*c,100*a*b*b+a*b*c,`La altura es ${a*b*b} y la pendiente ${2*a*b}. Aplica L = altura + pendiente × ${c}/100.`]),
+    mathTopic('Extremos, concavidad y optimización',
+      'El signo de f′ indica crecimiento o decrecimiento. El signo de f″ describe cómo cambia la pendiente.',
+      'En un punto crítico interior con f′ = 0, f″ < 0 da un máximo local y f″ > 0 un mínimo local.',
+      'Para un extremo absoluto en un intervalo cerrado compara los candidatos interiores y los extremos del intervalo. Si f″ = 0, el criterio queda inconcluso.',
+      (a,b,c) => [`Halla el valor máximo de f(x) = −${a}x² + ${2*a*b}x + ${c} en [0, ${2*b}].`,a*b*b+c,b,`f′ se anula en x = ${b}. La parábola es cóncava hacia abajo en todo el intervalo. Evalúa f(${b}).`]),
+    mathTopic('Teorema del valor medio',
+      'En las condiciones adecuadas hay un instante cuya velocidad iguala la velocidad media en todo el intervalo.',
+      'Existe ξ interior tal que f′(ξ) = [f(r) − f(l)]/(r−l). Si las alturas extremas coinciden, el teorema de Rolle da f′(ξ) = 0.',
+      'Hace falta continuidad en el intervalo cerrado y derivabilidad en su interior. Una esquina interior puede invalidar la conclusión.',
+      (a,b,c) => [`Para f(x) = ${a}x² + ${b} en [${b}, ${b+2*c}], halla el punto donde la pendiente instantánea coincide con la secante.`,b+c,b+2*c,`La pendiente media es ${a}(${b} + ${b+2*c}). Iguala a ${2*a}x y despeja.`]),
+    mathTopic('Regla de L’Hôpital',
+      'En ciertas formas indeterminadas, comparar las tasas de cambio del numerador y el denominador permite calcular el límite.',
+      'En formas 0/0 o ∞/∞ puede usarse el límite de f′/g′ si se cumplen las hipótesis y existe ese límite, finito o infinito.',
+      'Comprueba la forma inicial, derivabilidad cerca del punto y que g′ no se anule allí. Se derivan las dos partes por separado.',
+      (a,b,c) => [`Calcula el límite de (e^(${a*b}x) − 1)/(${b}x) cuando x → 0.`,a,a*b,`Es 0/0. El cociente de derivadas es ${a*b}e^(${a*b}x)/${b}. Evalúa en cero.`])
+  ]},
+  {title: 'Cálculo · integrales, series y modelos', lessons: [
+    mathTopic('Antiderivadas y condición inicial',
+      'Integrar una tasa recupera una familia de cantidades acumuladas. Una condición inicial determina la constante.',
+      '∫xⁿ dx = xⁿ⁺¹/(n+1) + C para n ≠ −1. Para n = −1, la primitiva es ln|x| + C en cada intervalo de su dominio.',
+      'Comprueba el resultado derivando. Una única constante sirve en cada intervalo conexo.',
+      (a,b,c) => [`F′(x) = ${2*a}x + ${b} y F(0) = ${c}. Halla F(2).`,4*a+2*b+c,4*a+2*b,`Una primitiva es ${a}x² + ${b}x + C. La condición inicial da C = ${c}.`]),
+    mathTopic('Integral definida y teorema fundamental',
+      'La integral definida acumula cambios con signo. Un tramo bajo el eje resta al valor neto.',
+      'Si f es continua y F′ = f, entonces ∫ de l a r de f vale F(r) − F(l). Además, la derivada de ∫ de l a x de f es f(x).',
+      'Al invertir los límites cambia el signo. Una integral sobre tramos consecutivos se puede sumar. El área geométrica requiere tener en cuenta el signo del integrando.',
+      (a,b,c) => [`Calcula la integral de ${2*a}x + ${b} desde 1 hasta ${c}.`,a*(c*c-1)+b*(c-1),a*c*c+b*c,`Evalúa ${a}x² + ${b}x en ambos extremos y resta el valor inferior ${a+b}.`]),
+    mathTopic('Integración por sustitución',
+      'Un cambio de variable transforma una composición en una integral más sencilla. Es la regla de la cadena en sentido inverso.',
+      'Si u = g(x), entonces du = g′(x)dx. Con límites, los extremos nuevos son g(l) y g(r).',
+      'Transforma a la vez el diferencial y los límites. El factor de la derivada interior debe quedar contabilizado.',
+      (a,b,c) => [`Integra ${2*a}x(x² + ${b}) desde 0 hasta ${c}. Da el doble del resultado.`,a*((c*c+b)**2-b*b),a*(c*c+b)**2,`Usa u = x² + ${b}. Los extremos pasan a ${b} y ${c*c+b}; integra ${a}u y duplica la diferencia.`]),
+    mathTopic('Integración por partes',
+      'La regla del producto permite trasladar una derivada de un factor al otro dentro de una integral.',
+      '∫u dv = uv − ∫v du. En una integral definida, evalúa uv en los dos extremos.',
+      'Conviene que derivar u simplifique la integral restante y que dv tenga una primitiva manejable.',
+      (a,b,c) => [`Al integrar ${a}x e^(${b}x) por partes, obtienes ${a}x e^(${b}x)/${b} − K e^(${b}x)/${b*b} + C. Halla K.`,a,a*b,`Escoge u = ${a}x y dv = e^(${b}x)dx. Queda du = ${a}dx. Al integrar la exponencial por segunda vez aparece el segundo factor 1/${b}.`]),
+    mathTopic('Área entre curvas y valor medio integral',
+      'El área se obtiene acumulando separaciones verticales. El valor medio es la altura constante que produce la misma acumulación en el intervalo.',
+      'Si f ≥ g, el área es ∫(f−g). El valor medio de h en [l,r] es ∫h/(r−l), con la división aplicada a toda la integral.',
+      'Si cambia la curva superior, divide el intervalo en los puntos de cruce. Para el valor medio se requiere r > l.',
+      (a,b,c) => [`En [0, ${c}], la altura entre las curvas y = ${2*a}x + ${b} e y = ${b} es variable. Halla su altura media.`,a*c,2*a*c,`La separación es ${2*a}x. Su integral vale ${a*c*c}. Divide entre la longitud ${c}.`]),
+    mathTopic('Integrales impropias',
+      'Una integral con extremo infinito o con una singularidad se define mediante un límite de integrales ordinarias.',
+      'En [1,∞), ∫x⁻ᵖ converge si p > 1, con valor 1/(p−1). Para p ≤ 1 diverge.',
+      'Comprueba cada extremo impropio por separado. Que el integrando tienda a cero por sí solo resulta insuficiente.',
+      (a,b,c) => [`Integra ${a*b}/x^${b+1} desde 1 hasta infinito.`,a,a*b,`La primitiva es −${a}/x^${b}. En infinito tiende a cero y en 1 vale −${a}.`]),
+    mathTopic('Series geométricas y convergencia',
+      'Una serie infinita converge cuando su sucesión de sumas parciales se acerca a un número finito.',
+      'La serie geométrica con primer término A y razón r suma A/(1−r) si |r| < 1.',
+      'Los términos deben tender a cero para que una serie converja. La serie armónica muestra que esa condición por sí sola resulta insuficiente.',
+      (a,b,c) => [`Una serie empieza en ${a*(b-1)} y cada término es 1/${b} del anterior. Halla la suma infinita.`,a*b,a*(b-1),`Usa razón ${1}/${b}. Divide el primer término por (${b-1}/${b}).`]),
+    mathTopic('Polinomios de Taylor',
+      'Un polinomio de Taylor reproduce el valor y las primeras derivadas de una función alrededor de un centro.',
+      'Hasta grado dos, T₂(p+h) = f(p) + f′(p)h + f″(p)h²/2.',
+      'El polinomio da una aproximación local. Para estimar el error de segundo grado puede acotarse la tercera derivada en el intervalo.',
+      (a,b,c) => [`En p, f vale ${a}, f′ vale ${b} y f″ vale ${2*c}. Calcula 100T₂(p + 0,1).`,100*a+10*b+c,100*a+10*b+2*c,`Sustituye h = 0,1 y divide el término de segunda derivada entre 2 antes de multiplicar por 100.`]),
+    mathTopic('Ecuaciones diferenciales y crecimiento',
+      'Una ecuación diferencial relaciona una cantidad con su tasa de cambio. La condición inicial selecciona una solución.',
+      'Si y′ = ky con k constante, entonces y(t) = y(0)eᵏᵗ. Para k > 0 hay crecimiento y para k < 0 hay decaimiento de una cantidad positiva.',
+      'El modelo supone una tasa relativa constante. Al separar variables dividiendo por y se debe conservar aparte la solución y = 0.',
+      (a,b,c) => [`Una población parte de ${a*b} y cumple P′ = ln(2)P por unidad de tiempo. Halla P tras ${c%4+2} unidades.`,a*b*2**(c%4+2),a*b*(c%4+3),`En una unidad el factor es e elevado a ln(2), que vale 2. Multiplica el valor inicial por 2 elevado a ${c%4+2}.`])
+  ]}
+);
+PREP.push(
+  {title: 'Universidad · álgebra lineal y cálculo multivariable', lessons: [
+    mathTopic('Vectores y producto escalar',
+      'Un vector reúne componentes que pueden representar desplazamientos, cantidades o precios. El producto escalar mide cómo se alinean dos vectores.',
+      'u·v = Σuᵢvᵢ. Es distributivo respecto de la suma y, en geometría euclídea, equivale a |u||v|cos θ.',
+      'Usa vectores de la misma dimensión. Dos vectores no nulos con producto escalar cero son perpendiculares.',
+      (a,b,c) => [`Halla k para que (${a}, ${b}) sea perpendicular a (${b*c}, k).`,-a*c,a*c,`Iguala el producto escalar a cero: ${a*b*c} + ${b}k = 0.`]),
+    mathTopic('Matrices, determinantes y sistemas',
+      'Una matriz puede representar una transformación lineal o los coeficientes de un sistema. El determinante detecta si la transformación colapsa dimensiones.',
+      'Para una matriz de filas (a,b) y (c,d), det = ad − bc. Si det ≠ 0, existe una inversa y el sistema cuadrado tiene solución única.',
+      'El producto de matrices es asociativo y distributivo, pero en general AB y BA son distintos. Para multiplicar deben coincidir las dimensiones interiores.',
+      (a,b,c) => [`Una matriz tiene filas (${a}, ${b}) y (${a*c}, ${b*c+1}). Calcula el determinante.`,a,-a,`Resta ${b} × ${a*c} al producto ${a} × ${b*c+1}. Los términos con ${a*b*c} se cancelan.`]),
+    mathTopic('Derivadas parciales y producto marginal',
+      'Una derivada parcial mide cómo cambia la salida al variar una entrada y mantener fijas las demás.',
+      'Para Q(K,L) = aKL + bL², la derivada parcial respecto a L es aK + 2bL. Respecto a K es aL.',
+      'Especifica la variable que mantienes fija. Un cambio simultáneo de ambas entradas requiere combinar las dos contribuciones.',
+      (a,b,c) => [`Q(K,L) = ${a}KL + ${b}L². Halla el producto marginal de L en K = 2, L = ${c}.`,2*a+2*b*c,2*a+b*c,`Al derivar respecto a L, K es constante. Sustituye K = 2 y L = ${c} en ${a}K + ${2*b}L.`]),
+    mathTopic('Gradiente y derivada direccional',
+      'El gradiente reúne las derivadas parciales. Su producto escalar con una dirección da la tasa de cambio por unidad recorrida.',
+      'Dᵤf = ∇f·u para una función diferenciable y un vector unitario u. El gradiente apunta en la dirección de mayor aumento cuando es no nulo.',
+      'Normaliza la dirección si te dan un vector de longitud distinta de uno.',
+      (a,b,c) => [`El gradiente es (${5*a}, ${5*b}). Calcula la derivada direccional en el sentido de (3,4).`,3*a+4*b,15*a+20*b,`Divide (3,4) por su longitud 5. Multiplica las componentes del gradiente por 3/5 y 4/5 y suma.`]),
+    mathTopic('Hessiano y puntos críticos',
+      'La matriz hessiana contiene las segundas derivadas. Cerca de un punto crítico ayuda a distinguir un cuenco, una cima y una silla.',
+      'Con segundas derivadas continuas en dos variables, D = fₓₓfᵧᵧ − fₓᵧ². En un punto crítico, D > 0 y fₓₓ > 0 indica mínimo; con fₓₓ < 0, máximo. Si D < 0 hay silla.',
+      'Cuando D = 0 el criterio no decide. Los extremos de frontera requieren análisis aparte.',
+      (a,b,c) => [`Para f(x,y) = ${a}x² + ${c}xy + ${b}y², calcula el determinante hessiano.`,4*a*b-c*c,4*a*b+c*c,`Las segundas derivadas diagonales son ${2*a} y ${2*b}; la mixta es ${c}. Resta su cuadrado al producto diagonal.`]),
+    mathTopic('Optimización con restricciones',
+      'En un óptimo interior sobre una curva de restricción regular, las curvas de nivel del objetivo y la restricción son tangentes.',
+      'Multiplicadores de Lagrange: ∇f = λ∇g junto con g(x,y) = k. Con una restricción sencilla también se puede sustituir una variable.',
+      'Se exige ∇g ≠ 0 para el criterio regular. Compara los candidatos con los extremos factibles y comprueba su naturaleza.',
+      (a,b,c) => [`Maximiza xy para x,y ≥ 0 con x + ${a}y = ${2*a*b}. ¿Cuál es el valor máximo del producto?`,a*b*b,2*a*b*b,`Sustituye x = ${2*a*b} − ${a}y. La cuadrática en y alcanza su vértice en y = ${b}, x = ${a*b}; los extremos dan cero.`])
+  ]},
+  {title: 'Economía · mercados, decisiones y finanzas', lessons: [
+    mathTopic('Equilibrio de oferta y demanda',
+      'En equilibrio, compradores y vendedores planean intercambiar la misma cantidad al mismo precio.',
+      'El precio de equilibrio satisface Qd(P) = Qs(P). El exceso de demanda es Qd − Qs y el de oferta es Qs − Qd.',
+      'Usa las mismas unidades y el mismo período. Comprueba que el precio y la cantidad sean factibles en el modelo.',
+      (a,b,c) => [`Qd = ${(a+b)*c+b} − ${a}P y Qs = ${b} + ${b}P. Calcula el precio de equilibrio.`,c,c+b,`Iguala las cantidades. Queda ${a+b}P = ${(a+b)*c}.`]),
+    mathTopic('Elasticidad precio de la demanda',
+      'La elasticidad compara cambios porcentuales. Permite distinguir una variación grande en unidades de una grande en relación con el tamaño del mercado.',
+      'Elasticidad puntual con signo: ε = Q′(P)·P/Q(P). Para demanda decreciente es negativa. En magnitud, |ε| > 1 indica demanda elástica.',
+      'Se requiere una demanda diferenciable y cantidad positiva. Verifica si el ejercicio pide signo o magnitud.',
+      (a,b,c) => [`Q(P) = ${a*(b+c)} − ${a}P. En P = ${b}, calcula la elasticidad con signo multiplicada por ${c}.`,-b,b,`Q′ = −${a} y Q = ${a*c}. Sustituye en Q′P/Q y multiplica por ${c}.`]),
+    mathTopic('Coste medio y coste marginal',
+      'El coste medio reparte el coste total entre todas las unidades. El marginal aproxima el coste adicional de producir una unidad más.',
+      'CMe(q) = C(q)/q y CMg(q) = C′(q). La derivada del coste medio es [CMg(q) − CMe(q)]/q.',
+      'El coste medio requiere q > 0. En producción discreta el incremento exacto es C(q+1) − C(q).',
+      (a,b,c) => [`C(q) = ${a}q² + ${b}q + ${a*c*c}. Halla el coste medio en la cantidad positiva donde coincide con el marginal.`,2*a*c+b,a*c+b,`Iguala ${a}q + ${b} + ${a*c*c}/q a ${2*a}q + ${b}. Resulta q = ${c}. Evalúa el marginal allí.`]),
+    mathTopic('Ingreso marginal y beneficio máximo',
+      'El ingreso total combina precio y cantidad. Si vender más obliga a bajar el precio, el ingreso marginal también recoge ese efecto.',
+      'R(q) = p(q)q, R′ = p + qp′ y beneficio π = R − C. Un óptimo interior diferenciable cumple R′ = C′.',
+      'La igualdad marginal identifica candidatos. Comprueba concavidad, fronteras y cantidades factibles.',
+      (a,b,c) => [`p(q) = ${2*a*c+b} − ${a}q y C(q) = ${b}q + 10. ¿Qué cantidad maximiza el beneficio para q ≥ 0 y p ≥ 0?`,c,2*c,`El beneficio es ${2*a*c}q − ${a}q² − 10. Su derivada se anula en ${c}; la segunda derivada es negativa.`]),
+    mathTopic('Excedente del consumidor y del productor',
+      'El excedente del consumidor acumula la disposición a pagar por encima del precio. El del productor acumula el precio por encima de la oferta inversa.',
+      'Con precio P y cantidad Q, EC = la integral de D(q)−P entre 0 y Q, y EP es la integral de P−S(q) en ese intervalo. Con rectas, las áreas pueden ser triángulos.',
+      'D y S deben expresar precio en función de cantidad. El excedente del productor y el beneficio pueden diferir por costes fijos.',
+      (a,b,c) => [`Demanda inversa D(q) = ${b+2*a*c} − ${a}q. A precio ${b} se venden ${2*c} unidades. Calcula el excedente del consumidor.`,2*a*c*c,4*a*c*c,`El triángulo tiene base ${2*c} y altura ${2*a*c}; multiplica y divide entre dos.`]),
+    mathTopic('Impuestos e incidencia',
+      'Un impuesto por unidad abre una diferencia entre lo que paga quien compra y lo que recibe quien vende.',
+      'Con impuesto t, Pc − Pv = t y Qd(Pc) = Qs(Pv). La recaudación es t por la cantidad efectivamente intercambiada.',
+      'Usa el precio correspondiente a cada lado del mercado. La incidencia económica depende de cómo responden oferta y demanda.',
+      (a,b,c) => [`Qd = ${2*a+b+c} − Pc; Qs = Pv − ${b}; Pc − Pv = ${c}. ¿Cuánto recauda el impuesto?`,a*c,(a+c)*c,`Sustituye Pc = Pv + ${c}. Al igualar cantidades sale Pv = ${a+b} y Q = ${a}. Multiplica Q por el impuesto.`]),
+    mathTopic('Restricción presupuestaria y coste de oportunidad',
+      'El presupuesto limita las combinaciones de bienes posibles. Comprar más de uno puede exigir renunciar a parte del otro.',
+      'Con dos bienes, pₓx + pᵧy ≤ I. Sobre la frontera, dy/dx = −pₓ/pᵧ.',
+      'Los precios deben ser positivos y el ingreso se expresa en la misma moneda. Una variación del ingreso desplaza la recta si los precios se mantienen.',
+      (a,b,c) => [`Una unidad de X cuesta ${a*b} y una de Y cuesta ${b}. Sobre la frontera presupuestaria, al comprar ${c} unidades más de X, ¿a cuántas de Y renuncias?`,a*c,a*b*c,`El gasto adicional es ${a*b*c}. Divídelo por el precio de Y para expresarlo en unidades del bien.`]),
+    mathTopic('Utilidad marginal y elección del consumidor',
+      'La utilidad marginal mide el cambio local de utilidad al aumentar un bien. En una elección interior importa la utilidad marginal por unidad de gasto.',
+      'Para un óptimo interior regular, UMₓ/pₓ = UMᵧ/pᵧ. Con U = xy y precios positivos, se gasta la mitad del presupuesto en cada bien.',
+      'Conviene comprobar soluciones de esquina. La regla de repartir por mitades corresponde a este modelo concreto de utilidad.',
+      (a,b,c) => [`Con U(x,y) = xy, ingreso ${2*a*b*c}, precio de X = ${a} y de Y = ${b}, halla la cantidad óptima de X.`,b*c,2*b*c,`La mitad del gasto es ${a*b*c}. Divide entre el precio de X, ${a}.`]),
+    mathTopic('Interés compuesto y valor presente',
+      'La capitalización incorpora los intereses de cada período al saldo siguiente. Descontar invierte ese proceso para comparar cantidades en una fecha común.',
+      'VF = VP(1+i)ⁿ y VP = VF/(1+i)ⁿ. El valor presente neto suma flujos descontados y resta la inversión inicial.',
+      'Usa la tasa efectiva del mismo período que n. Los modelos del ejercicio suponen tasa constante y flujos en las fechas indicadas.',
+      (a,b,c) => [`Un flujo único de ${a*(100+b)**2} se cobra dentro de dos años. Con tasa anual efectiva de ${b}%, calcula su valor presente.`,a*10000,a*(100+b)*100,`Divide dos veces por (100 + ${b})/100. Ambos factores se cancelan y queda ${a} × 100².`]),
+    mathTopic('Índices de precios y magnitudes reales',
+      'Una magnitud nominal usa dinero del período. Dividir por un índice de precios permite expresarla en poder adquisitivo del año base.',
+      'Con índice base 100, valor real = nominal × 100/índice. El crecimiento real exacto satisface 1 + gᵣ = (1 + gₙ)/(1 + inflación).',
+      'Usa índices con la misma base y tasas en forma decimal dentro de los factores. Restar tasas es una aproximación.',
+      (a,b,c) => [`El índice de precios es ${100+b*c} y el ingreso nominal ${a*(100+b*c)}. ¿Cuál es el ingreso a precios del año base?`,100*a,a*(100+b*c),`Divide entre ${100+b*c} y multiplica por 100.`]),
+    mathTopic('Esperanza y decisiones bajo incertidumbre',
+      'La esperanza pondera cada resultado por su probabilidad. En un modelo económico permite calcular, por ejemplo, el ingreso medio de una situación repetida.',
+      'E[X] = Σpᵢxᵢ y E[aX+b] = aE[X]+b. La linealidad de la esperanza se cumple aun sin independencia.',
+      'Las probabilidades suman uno. Una media esperada no garantiza el resultado de una realización.',
+      (a,b,c) => [`Hay probabilidad 1/${c} de ganar ${a*c} unidades y, en otro caso, el ingreso es cero. Participar cuesta ${b}. ¿Cuál es la ganancia neta esperada?`,a-b,a,`El ingreso esperado es (1/${c}) × ${a*c} = ${a}. Resta el coste fijo ${b}.`])
+  ]}
+);
+
 const prepModes = {
   libre: ['Práctica libre', 'Resuelve a tu ritmo y termina cuando quieras.'],
   sprint: ['Contrarreloj', '90 segundos para superar tu marca.'],
@@ -2155,30 +2484,52 @@ const prepModes = {
 const prepTopics = PREP.flatMap(group => group.lessons);
 let workshopGame = null;
 let workshopClock = null;
-let workshopSelection = { topic: 'mix', level: 'hard' };
+let workshopSelection = { area: '', topic: 'mix', level: 'hard' };
 
 function renderPrep() {
   const panel = $('#tab-learn');
   const records = S.workshop;
-  panel.innerHTML = `<h1><small>Precálculo</small>Taller libre</h1>
+  panel.innerHTML = `<h1><small>Matemáticas y economía</small>Taller libre</h1>
     <p class="lead2">Elige qué practicar y cómo jugar.</p>
-    <div class="workshop-options"><label>Tema<select id="workTopic"><option value="mix">Mezclar técnicas</option>
-    ${PREP.map(group => '<optgroup label="' + group.title + '">' + group.lessons.map(l => '<option>' + l.title + '</option>').join('') + '</optgroup>').join('')}</select></label>
+    <div class="workshop-options"><label>Área<select id="workArea"><option value="">Todas las áreas</option>
+    ${PREP.map(group => '<option>' + esc(group.title) + '</option>').join('')}</select></label>
+    <label>Tema<select id="workTopic"></select></label>
     <label>Dificultad<select id="workLevel"><option value="hard">Difícil</option><option value="expert">Experto</option></select></label></div>
+    <button class="linkbtn" id="readTheory">Ver teoría y propiedades</button>
     <h2>Minijuegos</h2><p class="note">${records.xp} XP acumulados en este dispositivo</p>
     <div class="workshop-modes">${Object.entries(prepModes).map(([id,[name,desc]]) => `<button class="press" data-mode="${id}"><b>${name}</b><span>${desc}</span></button>`).join('')}</div>
-    <h2>Consultar una técnica</h2><div id="workGuide"></div>
+    <h2 tabindex="-1" id="theoryHeading">Teoría y propiedades</h2><div id="workGuide"></div>
     <button class="linkbtn" id="workLessons">Lecciones de cálculo mental</button>`;
-  const topic = $('#workTopic'), level = $('#workLevel');
-  topic.value = workshopSelection.topic;
+  const area = $('#workArea'), topic = $('#workTopic'), level = $('#workLevel');
+  area.value = workshopSelection.area;
   level.value = workshopSelection.level;
-  function showGuide() {
-    const topics = topic.value === 'mix' ? prepTopics : prepTopics.filter(l => l.title === topic.value);
-    $('#workGuide').innerHTML = topics.map(l => `<details class="rule"><summary>${l.title}</summary><p>${l.method}</p><p><b>Ejemplo.</b> ${l.example}</p>${l.tasks.map(([q,a,h]) => '<details><summary>' + esc(q) + '</summary><p>' + a + '. ' + esc(h) + '</p></details>').join('')}</details>`).join('');
+  function showTopics() {
+    const groups = PREP.filter(group => !area.value || group.title === area.value);
+    topic.innerHTML = '<option value="mix">Mezclar temas</option>' + groups.map(group =>
+      '<optgroup label="' + esc(group.title) + '">' + group.lessons.map(l => '<option>' + esc(l.title) + '</option>').join('') + '</optgroup>').join('');
+    topic.value = workshopSelection.topic;
+    showGuide();
   }
+  function showGuide() {
+    const topics = topicsInArea(area.value).filter(l => topic.value === 'mix' || l.title === topic.value);
+    $('#workGuide').innerHTML = topics.map(l => `<details class="rule" ${topics.length === 1 ? 'open' : ''}><summary>${esc(l.title)}</summary>
+      <p>${esc(l.method)}</p>
+      ${l.property ? '<p><b>Propiedad.</b> ' + esc(l.property) + '</p><p><b>Cuándo aplicarla.</b> ' + esc(l.condition) + '</p>' : ''}
+      <p><b>Ejemplo resuelto.</b> ${esc(l.example)}</p>
+      ${l.tasks.map(([q,a,h]) => '<details><summary>' + esc(q) + '</summary><p>' + a + '. ' + esc(h) + '</p></details>').join('')}
+      <button class="linkbtn" data-study="${esc(l.title)}">Practicar este tema</button></details>`).join('');
+  }
+  $('#workGuide').onclick = event => {
+    const button = event.target.closest('[data-study]');
+    if (!button) return;
+    workshopSelection.topic = button.dataset.study;
+    startWorkshop('libre');
+  };
+  area.onchange = () => { workshopSelection.area = area.value; workshopSelection.topic = 'mix'; showTopics(); };
   topic.onchange = () => { workshopSelection.topic = topic.value; showGuide(); };
   level.onchange = () => { workshopSelection.level = level.value; };
-  showGuide();
+  showTopics();
+  $('#readTheory').onclick = () => { $('#theoryHeading').focus(); $('#theoryHeading').scrollIntoView(); };
   panel.querySelectorAll('[data-mode]').forEach(button => { button.onclick = () => startWorkshop(button.dataset.mode); });
   $('#workLessons').onclick = renderLessons;
   window.scrollTo(0,0);
@@ -2206,10 +2557,14 @@ function updateWorkshopClock() {
   $('#workClock').textContent = seconds + ' s';
 }
 
+function topicsInArea(area) {
+  return area ? PREP.find(group => group.title === area).lessons : prepTopics;
+}
+
 function selectWorkshopTopic(game) {
   if (game.topic !== 'mix') return game.topic;
   if (!game.bag.length) {
-    game.bag = prepTopics.map(l => l.title);
+    game.bag = topicsInArea(game.area).map(l => l.title);
     for (let i=game.bag.length-1; i>0; i--) {
       const j = rnd(0,i);
       [game.bag[i],game.bag[j]] = [game.bag[j],game.bag[i]];
@@ -2308,7 +2663,8 @@ function finishWorkshop() {
   const game = workshopGame;
   if (!game) return;
   stopWorkshop();
-  const key = [game.mode,game.topic,game.level].join('/');
+  const pool = game.topic === 'mix' && game.area ? game.area : game.topic;
+  const key = [game.mode,pool,game.level].join('/');
   S.workshop.best[key] = Math.max(game.score,S.workshop.best[key] || 0);
   save();
   $('#tab-learn').innerHTML = `<button class="back" id="prepBack">‹ Taller libre</button><h1><small>${prepModes[game.mode][0]}</small>Tu ronda</h1>

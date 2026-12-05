@@ -3,7 +3,7 @@
 Entrenador de razonamiento cuantitativo. Un solo archivo (`index.html`), sin dependencias,
 funciona sin conexión y guarda el progreso en el teléfono.
 
-**Taller libre de precálculo.** Es la pantalla de inicio. Elige cualquiera de las 31 técnicas o mezcla temas, en dificultad Difícil o Experto. Los ejercicios se generan en cada partida. Puedes consultar los ejemplos resueltos de cada técnica o usar la pizarra táctil para hacer cuentas.
+**Taller libre de matemáticas y economía.** Es la pantalla de inicio. Elige cualquiera de los 79 temas o practica una mezcla dentro de un área o de todo el taller, en dificultad Difícil o Experto. Los ejercicios se generan en cada partida. Cada ficha explica la teoría, enuncia una propiedad, detalla sus condiciones y presenta un ejemplo resuelto. Puedes pasar directamente de la ficha a ejercicios del mismo tema o usar la pizarra táctil para hacer cuentas.
 
 - **Práctica libre** permite resolver ejercicios hasta terminar la ronda.
 - **Contrarreloj** da 90 segundos para conseguir puntos.
