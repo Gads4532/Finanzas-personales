@@ -12,9 +12,14 @@ minuto desde ve.dolarapi.com y criptoya.com; sin internet se escriben a mano.
 
 Con una cuenta (correo y contraseña) los datos se sincronizan entre teléfonos a
 través de Supabase; `supabase.sql` prepara la tabla `finanzas` una sola vez (mismo
-proyecto que el Habit Tracker). La app muestra su versión y avisa cuando hay una
-nueva; actualizar nunca toca los datos. Abierta como página de Claude, guarda en
-la nube de Claude.
+proyecto que el Habit Tracker). Billuyo sincroniza al guardar, al recuperar la conexión,
+al volver a la app y cada 15 segundos mientras está visible. Si hay una copia de un
+movimiento que requiere una decisión, aparece en **Ajustes → Revisar movimientos**.
+
+La app busca actualizaciones al abrirla, al volver a ella, al recuperar la conexión
+y cada cinco minutos mientras está visible. Las aplica automáticamente cuando
+terminas de editar y se guardan los cambios. En **Ajustes** puedes consultar la versión
+y el estado de sincronización. Abierta como página de Claude, guarda en la nube de Claude.
 
 Tiene un plan opcional **Billuyo Plus** (análisis completo, historial, categorías
 propias, más metas y Excel), ligado a la cuenta; `plus.sql` crea su tabla. La política de

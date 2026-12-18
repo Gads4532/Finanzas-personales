@@ -135,11 +135,10 @@
   .outline { display: block; margin-top: 24px; padding: 11px 18px; border-radius: 999px; border: 1.5px solid var(--text); font-weight: 500; }
   .outline:active { background: var(--text); color: var(--bg); }
   .backup { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-top: 24px; }
-  .ver { color: var(--muted); font-size: .8rem; margin-top: 16px; display: flex; gap: 16px; align-items: center; }
+  .ver { color: var(--muted); font-size: .8rem; margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
   .field { margin-top: 14px; }
   .upd { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 14px; margin: 0 0 20px;
     border: 1.5px solid var(--line); border-radius: 12px; font-size: .9rem; }
-  .upd .primary { padding: 7px 14px; }
 
   /* Movimientos */
   .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 18px; scrollbar-width: none; }
@@ -325,7 +324,7 @@
   dialog h2 { font-weight: 700; letter-spacing: -.02em; }
   .primary { font-weight: 600; padding: 11px 20px; }
   .mini li b { font-weight: 600; }
-  .upd .primary, .cele-go { background: var(--accent); }
+  .cele-go { background: var(--accent); }
   /* En el teléfono, los diálogos suben desde abajo como una hoja */
   @media (max-width: 600px) {
     dialog { margin: auto 0 0; width: 100vw; max-width: none; border-radius: 22px 22px 0 0;
@@ -399,7 +398,7 @@
 </head>
 <body>
 <main>
-  <div class="upd" id="upd" hidden><span>Nueva versión disponible.</span><button class="primary" id="upd-go">Actualizar</button></div>
+  <div class="upd" id="upd" role="status" hidden>Actualización lista. Se aplicará automáticamente cuando termines.</div>
   <header class="top">
     <div>
       <h1>Inicio</h1>
@@ -452,7 +451,7 @@ try {
   previousOwner = localStorage.getItem(OWNER_KEY);
 } catch {}
 let legacyOwner = auth?.uid && !previousOwner ? auth.uid : null;
-const APP_VERSION = '1.10.3';
+const APP_VERSION = '1.10.4';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -555,11 +554,13 @@ function normalize(s) {
   s.verEn ||= 'USD'; s.perfil ||= { nombre: '', apellido: '' };
   return s;
 }
+let localSaveFailed = false;
 function storeLocal() {
   try {
     if (!auth && previousOwner) { localStorage.removeItem(OWNER_KEY); previousOwner = null; }
     localStorage.setItem(KEY, JSON.stringify(state));
-  } catch {}
+    localSaveFailed = false;
+  } catch { localSaveFailed = true; setSync('storage'); }
 }
 function save() {
   syncAccount?.save();
@@ -571,7 +572,11 @@ function save() {
 // o sin nada: la app funciona igual y guarda en este dispositivo.
 let syncAccount = null, cloudRef = null, writing = false, dirty = false, pending = false;
 const SYNC_TEXT = { ok: '· Guardado en la nube', claude: '· Guardado en Claude', saving: '· Guardando…', review: '· Revisar movimientos en Ajustes', storage: '· Sin espacio para guardar. Mantén la app abierta.', local: '· Guardado en este dispositivo', error: '· Sin conexión; se sincronizará al reconectar', wait: '· Conectando…', notable: '· Falta preparar la base de datos' };
-const setSync = st => { $('#sync').textContent = SYNC_TEXT[st]; };
+function setSync(st) {
+  $('#sync').textContent = SYNC_TEXT[st];
+  if ($('#sync-detail')) $('#sync-detail').textContent = SYNC_TEXT[st];
+  if ($('#sync-review')) $('#sync-review').hidden = !syncAccount || !recoverable(syncAccount.user).length;
+}
 
 let retryTimer = 0;
 async function pushCloud() {
@@ -951,6 +956,7 @@ function connectSupabase() {
 let opNumber = 0;
 const refreshAccount = () => syncAccount?.request();
 addEventListener('focus', refreshAccount);
+addEventListener('pageshow', e => { if (e.persisted) refreshAccount(); });
 addEventListener('online', refreshAccount);
 addEventListener('offline', () => { if (syncAccount) setSync('error'); });
 addEventListener('storage', e => {
@@ -1238,7 +1244,12 @@ function dueHTML(p) {
   </section>`;
 }
 
+let quickOwner;
 function renderInicio() {
+  // Mantener el borrador y el dictado si llegan movimientos o tasas mientras se escribe.
+  const quick = quickOwner === auth?.uid && $('#quick');
+  const typing = quick && quick.contains(document.activeElement) && document.activeElement;
+  quickOwner = auth?.uid;
   const total = totalUSD();
   const mk = thisMonth();
   const { ing, gas } = monthTotals(mk);
@@ -1289,7 +1300,10 @@ function renderInicio() {
     </div>
     ${pend.length ? `<h2 class="sec">Pendientes este mes <button class="link" data-view-go="pres">Ver todo</button></h2>
       <div class="list">${pend.slice(0, 3).map(dueHTML).join('')}</div>` : ''}`;
-  setupQuick();
+  if (quick) {
+    $('#quick').replaceWith(quick);
+    if (typing) typing.focus({ preventScroll: true });
+  } else setupQuick();
 }
 
 // Ficha de una cuenta: últimos movimientos y acciones.
@@ -1338,6 +1352,14 @@ function openSettings() {
       ${window.claude?.use ? '' : `<section class="item"><button class="row" style="width:100%" data-act="${auth ? 'acct-out' : 'acct-in'}">
         <span class="title"><div class="name">${auth ? esc(auth.email || 'Cuenta') : 'Crear cuenta o iniciar sesión'}</div><div class="sub">${auth ? 'Sincronización activa · pulse para cerrar sesión' : 'Sincronice sus datos entre dispositivos'}</div></span></button></section>`}
     </div>
+    ${syncAccount ? `<section class="item">
+      <div class="name">Sincronización automática</div>
+      <div class="meta">Cada 15 segundos con la app visible <span id="sync-detail"></span></div>
+      <div class="actions">
+        <button class="link" id="sync-now">Sincronizar ahora</button>
+        <button class="link" id="sync-review" hidden>Revisar movimientos</button>
+      </div>
+    </section>` : ''}
     <div class="backup" id="backup">
       <button class="link" id="backup-out">Guardar copia</button>
       <button class="link" id="backup-in">Restaurar copia</button>
@@ -1347,17 +1369,15 @@ function openSettings() {
       <button class="link" id="csv-out">Exportar a Excel (CSV)</button>
       <a class="link" href="privacidad.html">Privacidad y términos</a>
     </div>
-    <div class="ver"><span>v${APP_VERSION}</span><button class="link" id="check-upd">Buscar actualización</button></div>
+    <div class="ver"><span>v${APP_VERSION}${canUpdate ? ' · Actualizaciones automáticas' : ''}</span>
+      <button class="link" id="check-upd" ${canUpdate ? '' : 'hidden'}>Buscar actualización</button></div>
     <div class="dialog-actions"><button class="primary" data-close>Listo</button></div>`);
   setupBackup();
   if (syncAccount) {
-    const row = document.createElement('div');
-    row.className = 'backup';
-    row.innerHTML = '<button class="link" id="sync-now">Sincronizar ahora</button>' +
-      (recoverable(syncAccount.user).length ? '<button class="link" id="sync-review">Revisar movimientos</button>' : '');
-    $('#backup').before(row);
+    $('#sync-detail').textContent = $('#sync').textContent;
+    $('#sync-review').hidden = !recoverable(syncAccount.user).length;
     $('#sync-now').onclick = () => { $('#msg-dialog').close(); setSync('wait'); refreshAccount(); };
-    if ($('#sync-review')) $('#sync-review').onclick = reviewMovs;
+    $('#sync-review').onclick = reviewMovs;
   }
   $('#check-upd').onclick = checkUpdate;
 }
@@ -1879,8 +1899,9 @@ function setupQuick() {
     const mv = parseQuick(text);
     if (!mv) { toast('No se reconoció un monto. Ejemplo: «$2 en café».'); return; }
     const { original } = mv; delete mv.original;
-    addMov(mv);
     $('#quick-text').value = '';
+    $('#quick-text').blur();
+    addMov(mv);
     const c = cuenta(mv.cuenta);
     toast(`${mv.tipo === 'ingreso' ? 'Ingreso' : 'Gasto'} ${money(mv.monto, c.moneda)}${original ? ` (${original})` : ''} · ${categoria(mv.categoria).nombre} · ${c.nombre}${relDay(mv.fecha) ? ' · ' + relDay(mv.fecha) : ''}`,
       () => removeMov(mv.id), () => openForm('mov', state.movs.find(x => x.id === mv.id)));
@@ -2413,34 +2434,82 @@ function setupBackup() {
 
 // Sin internet: el service worker guarda la app en el teléfono tras la primera apertura.
 // Actualizar nunca toca tus datos: viven aparte, en el almacenamiento del teléfono.
-let swReg = null;
-const showUpdate = () => { $('#upd').hidden = false; };
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('sw.js').then(r => {
-    swReg = r;
-    // Si al abrir ya hay una versión nueva lista, se aplica sola: nadie se queda con un error viejo.
-    if (r.waiting) { r.waiting.postMessage('SKIP_WAITING'); return; }
-    r.update().catch(() => {});
-    r.addEventListener('updatefound', () => {
-      const w = r.installing;
-      w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) showUpdate(); });
-    });
-  }).catch(() => {});
-  navigator.serviceWorker.addEventListener('controllerchange', () => location.reload());
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') swReg?.update().catch(() => {}); });
+const canUpdate = 'serviceWorker' in navigator && location.protocol.startsWith('http');
+const returnViewKey = 'billuyo-vista-actualizacion';
+let swReg = null, checkingUpdate = null, updateTimer, newController = false, reloading = false;
+
+function applyUpdate() {
+  clearTimeout(updateTimer);
+  const worker = swReg?.waiting;
+  if (reloading || (!worker && !newController)) return;
+  // El controlador puede cambiar desde otra pestaña incluso con un formulario abierto aquí.
+  const editing = $('dialog[open], #mic.rec, #toast:not([hidden]) [data-t], #celebration:not([hidden])') ||
+    $('#quick-text')?.value || document.activeElement?.matches('input, textarea, select');
+  if (editing || localSaveFailed || syncAccount?.pending() || writing || dirty || pending) {
+    $('#upd').hidden = false;
+    updateTimer = setTimeout(applyUpdate, 750);
+    return;
+  }
+  if (worker) {
+    worker.postMessage('SKIP_WAITING');
+    return;
+  }
+  reloading = true;
+  try { sessionStorage.setItem(returnViewKey, view); } catch {}
+  location.reload();
 }
-$('#upd-go').onclick = () => { swReg?.waiting?.postMessage('SKIP_WAITING'); setTimeout(() => location.reload(), 600); };
+
+function watchInstall() {
+  const worker = swReg.installing;
+  if (worker) worker.addEventListener('statechange', () => {
+    if (worker.state === 'installed') applyUpdate();
+  });
+  applyUpdate();
+}
+
+async function findUpdate() {
+  if (!swReg) {
+    swReg = await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' });
+    swReg.addEventListener('updatefound', watchInstall);
+    watchInstall();
+  }
+  if (swReg.active && !swReg.waiting && !swReg.installing) await swReg.update();
+  applyUpdate();
+}
+
+function autoUpdate() {
+  if (!navigator.onLine || !canUpdate) return Promise.resolve(false);
+  if (!checkingUpdate) {
+    checkingUpdate = findUpdate().then(() => true, () => false).finally(() => { checkingUpdate = null; });
+  }
+  return checkingUpdate;
+}
+if (canUpdate) {
+  let controlled = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    // La primera instalación toma el control de la misma página. No hace falta recargarla.
+    if (controlled) { newController = true; applyUpdate(); }
+    controlled = true;
+  });
+  addEventListener('focus', autoUpdate);
+  addEventListener('online', autoUpdate);
+  addEventListener('pageshow', e => { if (e.persisted) autoUpdate(); });
+  const checkVisible = () => { if (document.visibilityState === 'visible') autoUpdate(); };
+  document.addEventListener('visibilitychange', checkVisible);
+  setInterval(checkVisible, 5 * 60 * 1000);
+  autoUpdate();
+}
 async function checkUpdate() {
-  if (!navigator.onLine) { dialogResult('Sin internet', 'Se necesita conexión para buscar actualizaciones.'); return; }
-  if (!swReg) { location.reload(); return; }
   const b = $('#check-upd');
+  b.disabled = true;
   b.textContent = 'Buscando…';
-  try { await swReg.update(); } catch {}
-  setTimeout(() => {
-    b.textContent = 'Buscar actualización';
-    if (swReg.waiting || swReg.installing) showUpdate();
-    else dialogResult('Actualizada', `La aplicación está actualizada (v${APP_VERSION}).`);
-  }, 1500);
+  const ok = await autoUpdate();
+  if (!b.isConnected || !$('#msg-dialog').open) return;
+  b.disabled = false;
+  b.textContent = 'Buscar actualización';
+  if (!ok) dialogResult('No se pudo comprobar', 'Billuyo volverá a intentarlo automáticamente cuando tenga conexión.');
+  else if (newController || swReg.waiting || swReg.installing) dialogResult('Nueva versión', 'Se aplicará automáticamente al terminar de guardar tus cambios y cerrar este aviso.');
+  else dialogResult('Actualizada', 'Tienes la versión ' + APP_VERSION + ' de Billuyo.');
 }
 
 // ---------- Instalar en el teléfono. Al abrir el enlace se ofrece directamente la instalación:
@@ -2474,7 +2543,13 @@ $('#msg-dialog').addEventListener('click', async e => {
 });
 $('#form-dialog').addEventListener('close', () => setTimeout(() => offerInstall(), 400));
 
-renderAll();
+let returnView;
+try {
+  returnView = sessionStorage.getItem(returnViewKey);
+  sessionStorage.removeItem(returnViewKey);
+} catch {}
+if (Object.hasOwn(TITLES, returnView)) setView(returnView);
+else renderAll();
 if (!state.perfil.nombre && !auth) openForm('perfil', null, { bienvenida: true });
 else setTimeout(() => offerInstall(), 1200);
 setSync('local');
