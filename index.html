@@ -52,6 +52,14 @@
   h1 { font-size: 2rem; font-weight: 600; letter-spacing: -.02em; margin: 0; }
   h1 small { display: block; font-size: .95rem; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-bottom: 2px; }
   .date { color: var(--muted); margin: 2px 0 28px; }
+  #sync { display: block; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  #sync[data-state="ok"]::before { content: ""; display: inline-block; width: 7px; height: 7px;
+    background: var(--green); border-radius: 50%; margin-right: 6px; vertical-align: .08em; }
+  #guest-sync { display: inline-flex; align-items: center; gap: 7px; color: var(--text);
+    font-size: .9rem; font-weight: 600; padding-block: 9px; }
+  #guest-sync svg { color: var(--green); }
+  #link-preview .dialog-actions { flex-wrap: wrap; gap: 12px 20px; }
+  #link-preview p { overflow-wrap: anywhere; }
   button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
   button:disabled { cursor: default; }
   .link { color: var(--muted); font-size: .9rem; }
@@ -400,12 +408,16 @@
 <main>
   <div class="upd" id="upd" role="status" hidden>Actualización lista. Se aplicará automáticamente cuando termines.</div>
   <header class="top">
-    <div>
-      <h1>Inicio</h1>
-      <p class="date"><span id="today"></span> <span id="sync"></span></p>
-    </div>
+    <div><h1>Inicio</h1></div>
     <button class="global" id="global" aria-label="Tasa del dólar"></button>
   </header>
+  <div class="date"><span id="today"></span> <span id="sync"></span>
+    <button id="guest-sync" hidden>
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 17a5 5 0 0 1-1-9.9A7 7 0 0 1 18 9a4 4 0 0 1 0 8M12 21V11m-4 4 4-4 4 4"/>
+      </svg>Sincronizar mis datos
+    </button>
+  </div>
   <div id="view-inicio"></div>
   <div id="view-movs" hidden></div>
   <div id="view-pres" hidden></div>
@@ -451,7 +463,7 @@ try {
   previousOwner = localStorage.getItem(OWNER_KEY);
 } catch {}
 let legacyOwner = auth?.uid && !previousOwner ? auth.uid : null;
-const APP_VERSION = '1.10.4';
+const APP_VERSION = '1.10.5';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -571,10 +583,21 @@ function save() {
 // ---------- Nube. Tres modos: página de Claude (su almacenamiento), app instalada con cuenta (Supabase),
 // o sin nada: la app funciona igual y guarda en este dispositivo.
 let syncAccount = null, cloudRef = null, writing = false, dirty = false, pending = false;
-const SYNC_TEXT = { ok: '· Guardado en la nube', claude: '· Guardado en Claude', saving: '· Guardando…', review: '· Revisar movimientos en Ajustes', storage: '· Sin espacio para guardar. Mantén la app abierta.', local: '· Guardado en este dispositivo', error: '· Sin conexión; se sincronizará al reconectar', wait: '· Conectando…', notable: '· Falta preparar la base de datos' };
+const SYNC_TEXT = {
+  ok: 'Sincronizado con la nube', claude: 'Guardado en Claude', saving: 'Guardando…',
+  review: 'Revisar movimientos en Ajustes', storage: 'Sin espacio para guardar. Mantén la app abierta.',
+  local: 'Guardado en este dispositivo', offline: 'Sin conexión. Se sincronizará al reconectar.',
+  error: 'No se pudo sincronizar. Se reintentará automáticamente.',
+  wait: 'Sincronizando…', notable: 'Falta preparar la base de datos'
+};
 function setSync(st) {
-  $('#sync').textContent = SYNC_TEXT[st];
-  if ($('#sync-detail')) $('#sync-detail').textContent = SYNC_TEXT[st];
+  const status = $('#sync');
+  if (st === 'ok' && !navigator.onLine) st = 'offline';
+  $('#guest-sync').hidden = !!auth || !!window.claude?.use;
+  status.dataset.state = st;
+  // Hora local de la comprobación completada, aunque no haya movimientos nuevos.
+  status.textContent = SYNC_TEXT[st] + (st === 'ok' ? ' · ' + new Date().toTimeString().slice(0, 8) : '');
+  if ($('#sync-detail')) $('#sync-detail').textContent = status.textContent;
   if ($('#sync-review')) $('#sync-review').hidden = !syncAccount || !recoverable(syncAccount.user).length;
 }
 
@@ -717,8 +740,10 @@ const AUTH_MSG = e => {
   return 'No se pudo: ' + (e?.message || 'error desconocido');
 };
 
+$('#guest-sync').onclick = () => accountForm();
 function accountForm(mode = 'in') {
   showMsg(`<h2>${mode === 'up' ? 'Crear cuenta' : 'Iniciar sesión'}</h2>
+    <p class="meta">Usa la misma cuenta en todos tus dispositivos. Si ya tienes datos aquí, podrás revisarlos antes de sincronizar.</p>
     <div class="field"><label>Correo</label><input id="a-email" type="email" autocomplete="email" placeholder="tu@correo.com"></div>
     <div class="field"><label>Contraseña</label><input id="a-pass" type="password" autocomplete="${mode === 'up' ? 'new-password' : 'current-password'}" placeholder="Mínimo 6 caracteres"></div>
     <p class="meta" id="a-msg" style="margin-top:12px"></p>
@@ -736,18 +761,32 @@ function accountForm(mode = 'in') {
   $('#a-go').onclick = async () => {
     const email = $('#a-email').value.trim(), password = $('#a-pass').value;
     if (!email || password.length < 6) { $('#a-msg').textContent = 'Indique su correo y una contraseña de al menos 6 caracteres.'; return; }
-    $('#a-go').disabled = true; $('#a-msg').textContent = 'Un momento…';
+    const button = $('#a-go');
+    const current = () => button.isConnected && $('#msg-dialog').open && !auth;
+    button.disabled = true; $('#a-msg').textContent = 'Un momento…';
     try {
       // El nombre ya se pidió en la bienvenida: va con la cuenta para saludarte en otros teléfonos.
       const d = mode === 'up'
         ? await supa('/auth/v1/signup', { method: 'POST', body: { email, password, data: { nombre: state.perfil.nombre, apellido: state.perfil.apellido } }, token: SUPA_KEY })
         : await supa('/auth/v1/token?grant_type=password', { method: 'POST', body: { email, password }, token: SUPA_KEY });
       const ses = sessionFrom(d);
+      if (!current()) return;
       if (!ses) { $('#a-msg').textContent = 'Cuenta creada. Confirme su correo y luego inicie sesión.'; $('#a-go').disabled = false; return; }
-      if (!state.perfil.nombre && ses.nombre) { state.perfil = { nombre: ses.nombre, apellido: ses.apellido }; save(); }
-      saveAuth(ses); $('#msg-dialog').close(); renderAll(); connectCloud();
-    } catch (e) { $('#a-msg').textContent = AUTH_MSG(e); $('#a-go').disabled = false; }
+      if (!ses.uid) throw new Error('Sesión incompleta');
+      if (!previousOwner && hasData(state)) {
+        const row = await readFinances(ses.uid, ses.access_token);
+        if (current()) previewGuest(ses, row);
+      } else finishLogin(ses);
+    } catch (e) { if (current()) { $('#a-msg').textContent = AUTH_MSG(e); button.disabled = false; } }
   };
+}
+
+function finishLogin(ses) {
+  if (!state.perfil.nombre && ses.nombre) state.perfil = { nombre: ses.nombre, apellido: ses.apellido };
+  saveAuth(ses);
+  $('#msg-dialog').close();
+  renderAll();
+  connectCloud();
 }
 
 async function signOut() {
@@ -773,7 +812,9 @@ async function signOut() {
 // Un registro por persona. Cada dispositivo guarda las operaciones pendientes,
 // no una copia entera que pueda sobrescribir movimientos de otro dispositivo.
 const SEEN_KEY = 'finanzas-seen';
-const hasData = st => st.cuentas.length || st.movs.length || st.metas.length;
+const hasData = st => st.cuentas.length || st.movs.length || st.metas.length ||
+  st.programados.length || Object.keys(st.presupuestos).length || Object.keys(st.esperado).length ||
+  !same(st.categorias, DEFAULT_CATS);
 const collections = ['cuentas', 'metas', 'categorias', 'movs', 'programados'];
 const maps = ['presupuestos', 'esperado'];
 const copy = obj => JSON.parse(JSON.stringify(obj));
@@ -831,9 +872,187 @@ function applyChanges(data, operations) {
   return conflicts;
 }
 
+const tablePath = '/rest/v1/' + TABLE;
+const userPath = user => tablePath + '?user_id=eq.' + encodeURIComponent(user);
+async function readFinances(user, token) {
+  const rows = await supa(userPath(user) + '&select=data,updated_at', { token });
+  if (!Array.isArray(rows) || rows.length > 1) throw new Error('Respuesta inválida');
+  const row = rows[0];
+  if (row && (!row.data || !row.updated_at)) throw new Error('Fila inválida');
+  return row;
+}
+
+// Una escritura sin filas indica que otro dispositivo ganó la carrera.
+// Quien llama debe volver a leer en lugar de reemplazar esa versión.
+async function writeFinances(user, data, version, token) {
+  const updated_at = new Date(Math.max(Date.now(), (Date.parse(version) || 0) + 1)).toISOString();
+  const headers = { Prefer: 'return=representation' };
+  let result;
+  try {
+    result = version
+      ? await supa(userPath(user) + '&updated_at=eq.' + encodeURIComponent(version),
+          { method: 'PATCH', body: { data, updated_at }, headers, token })
+      : await supa(tablePath, { method: 'POST', body: { user_id: user, data, updated_at }, headers, token });
+  } catch (e) {
+    if (!version && e.code === '23505') return null;
+    throw e;
+  }
+  if (result?.length === 0) return null;
+  if (!result?.[0]?.updated_at) throw new Error('Escritura sin confirmar');
+  return result[0].updated_at;
+}
+
+// Antes del primer enlace, preparar una copia sin cambiar los datos del dispositivo.
+// Vincular una cuenta conserva su saldo inicial en la nube y reasigna ambas puntas
+// de las transferencias. Dos gastos iguales con distintos ID pueden ser reales.
+function mergeGuest(local, remote, targets) {
+  const data = copy(remote), accounts = new Map(), review = [];
+  if (!data.perfil.nombre) data.perfil = copy(local.perfil);
+  if (!hasData(remote)) {
+    data.tasa = copy(local.tasa);
+    data.verEn = local.verEn;
+    data.categorias = copy(local.categorias);
+  }
+  for (const [i, c] of local.cuentas.entries()) {
+    const target = targets[i];
+    if (target && target.moneda !== c.moneda) throw new Error('Las monedas de las cuentas no coinciden.');
+    if (!target) data.cuentas.push(copy(c));
+    accounts.set(c.id, target?.id ?? c.id);
+  }
+  if (new Set(accounts.values()).size !== local.cuentas.length) {
+    throw new Error('Elige un destino distinto para cada cuenta del dispositivo.');
+  }
+  for (const key of ['categorias', 'metas', 'programados', 'movs']) {
+    const existing = new Map(data[key].map(item => [item.id, item]));
+    for (const item of local[key]) {
+      const entry = copy(item);
+      if (key === 'movs' || key === 'programados') {
+        entry.cuenta = accounts.get(item.cuenta);
+        if (item.tipo === 'transfer') entry.destino = accounts.get(item.destino);
+        if (!entry.cuenta || (item.tipo === 'transfer' && (!entry.destino || entry.destino === entry.cuenta)) ||
+            (item.meta && !data.metas.some(m => m.id === item.meta))) {
+          throw new Error('Hay un movimiento sin cuenta o meta válida. Revisa los datos del dispositivo.');
+        }
+      }
+      const saved = existing.get(item.id);
+      if (!saved) { data[key].push(entry); existing.set(item.id, entry); }
+      else if (key === 'movs' && !same(entry, saved)) review.push(entry);
+    }
+  }
+  for (const key of maps) data[key] = { ...local[key], ...data[key] };
+  return { data, review };
+}
+
+function previewGuest(ses, row, changed = false) {
+  const local = copy(state), original = localStorage.getItem(KEY);
+  const remote = normalize(copy(row?.data ?? JSON.parse(localStorage.getItem(expiredKey(ses.uid))) ?? {}));
+  const name = c => String(c.nombre || '').trim().toLocaleLowerCase('es');
+  const matches = (c, a) => a.moneda === c.moneda && name(a) === name(c);
+  const byId = c => remote.cuentas.find(a => a.id === c.id);
+  const choices = local.cuentas.map((c, i) => {
+    if (byId(c)) return '';
+    const options = remote.cuentas.filter(a => a.moneda === c.moneda && !local.cuentas.some(x => x.id === a.id));
+    if (!options.length) return '';
+    const unique = options.filter(a => matches(c, a)).length === 1 && local.cuentas.filter(a => matches(c, a)).length === 1;
+    return '<label for="link-' + i + '">' + esc(c.nombre) + ' · ' + esc(c.moneda) + ' en este dispositivo</label>' +
+      '<select id="link-' + i + '"><option value="">Crear aparte · inicial ' + esc(money(c.inicial, c.moneda)) + '</option>' +
+      options.map(a => '<option value="' + remote.cuentas.indexOf(a) + '"' + (unique && matches(c, a) ? ' selected' : '') +
+        '>Unir con ' + esc(a.nombre) + ' · inicial ' + esc(money(a.inicial, a.moneda)) + '</option>').join('') + '</select>';
+  }).join('');
+  showMsg('<div id="link-preview"><h2>Sincronizar este dispositivo</h2>' +
+    '<p class="meta">Movimientos en este dispositivo · ' + local.movs.length + '<br>En ' + esc(ses.email || 'tu cuenta') + ' · ' + remote.movs.length + '</p>' +
+    (changed ? '<p>La cuenta cambió en otro dispositivo. Revisa los saldos actualizados.</p>' : '') +
+    (remote.cuentas.length && local.cuentas.length ? '<p class="meta">Al unir cuentas se conserva el saldo inicial de la nube.' +
+      (choices ? ' Si son distintas, elige «Crear aparte».' : '') + '</p>' : '') + choices +
+    '<div id="link-summary"></div><p class="meta" role="status" id="link-status"></p>' +
+    '<div class="dialog-actions"><button class="link" id="link-cancel" data-close>Seguir sin cuenta</button>' +
+    '<button class="primary" id="link-confirm">Sincronizar</button></div></div>');
+  const panel = $('#link-preview'), button = $('#link-confirm'), status = $('#link-status');
+  const dialog = $('#msg-dialog');
+  const current = () => panel.isConnected && dialog.open && !auth;
+  const controls = panel.querySelectorAll('button, select');
+  let plan;
+  function preview() {
+    button.disabled = true;
+    $('#link-summary').textContent = status.textContent = '';
+    try {
+      const targets = local.cuentas.map((c, i) => byId(c) || remote.cuentas[$('#link-' + i)?.value]);
+      plan = mergeGuest(local, remote, targets);
+      const { data, review } = plan;
+      const added = data.movs.length - remote.movs.length;
+      $('#link-summary').innerHTML = (data.cuentas.length ? '<h3>Así quedarán tus saldos</h3>' : '') +
+        data.cuentas.map(c => '<div class="row"><span class="title">' + esc(c.nombre) + '</span><b>' +
+          esc(money(balance(c, data.movs), c.moneda)) + '</b></div>').join('') +
+        '<p class="meta">Movimientos nuevos · ' + added + '. Se conservan los que ya están en la nube.</p>' +
+        (review.length ? '<p class="meta">Copias con diferencias para revisar en Ajustes · ' + review.length + '</p>' : '');
+      button.disabled = false;
+    } catch (e) { status.textContent = e.message; }
+  }
+  panel.onchange = preview;
+  preview();
+  let retry;
+  function stopRetry() {
+    clearTimeout(retry);
+    removeEventListener('online', resume);
+  }
+  function resume() {
+    stopRetry();
+    if (current()) commit(true);
+  }
+  dialog.addEventListener('close', () => { stopRetry(); panel.remove(); }, { once: true });
+  button.onclick = () => commit(false);
+  async function commit(retrying) {
+    if (auth || original !== localStorage.getItem(KEY) || localStorage.getItem(AUTH_KEY)) {
+      status.textContent = 'Los datos del dispositivo cambiaron. Vuelve a abrir Billuyo antes de continuar.';
+      $('#link-cancel').disabled = false;
+      return;
+    }
+    controls.forEach(c => c.disabled = true);
+    status.textContent = 'Sincronizando…';
+    try {
+      const { data, review } = plan;
+      // Si se perdió la respuesta, comprobar antes de volver a escribir. El servidor
+      // puede haber guardado el lote completo mientras el teléfono perdía la red.
+      const latest = retrying ? await readFinances(ses.uid, ses.access_token) : row;
+      if (!current()) return;
+      if (!latest || !same(normalize(copy(latest.data)), data)) {
+        if (latest?.updated_at !== row?.updated_at) return previewGuest(ses, latest, true);
+        const version = await writeFinances(ses.uid, data, row?.updated_at, ses.access_token);
+        if (!version) {
+          const newer = await readFinances(ses.uid, ses.access_token);
+          if (current()) previewGuest(ses, newer, true);
+          return;
+        }
+      }
+      if (!current()) return;
+      if (original !== localStorage.getItem(KEY)) {
+        status.textContent = 'Los datos locales cambiaron. Vuelve a abrir Billuyo para revisar los saldos.';
+        $('#link-cancel').disabled = false;
+        return;
+      }
+      rememberMovs(ses.uid, data, review);
+      localStorage.setItem(OWNER_KEY, ses.uid);
+      previousOwner = ses.uid;
+      state = data;
+      finishLogin(ses);
+      storeLocal();
+    } catch (e) {
+      if (!current()) return;
+      if (e.name === 'TypeError' || e.name === 'TimeoutError' || e.status >= 500 || !navigator.onLine) {
+        status.textContent = 'Tus datos siguen aquí. Se reintentará automáticamente mientras esta pantalla esté abierta.';
+        $('#link-cancel').disabled = false;
+        addEventListener('online', resume);
+        retry = setTimeout(resume, 15000);
+        return;
+      }
+      status.textContent = 'No se pudo confirmar la sincronización. Tus datos siguen aquí. Puedes reintentarlo.';
+      controls.forEach(c => c.disabled = false);
+    }
+  }
+}
+
 function connectSupabase() {
   const user = auth.uid, prefix = 'finanzas-ops:' + user + ':';
-  const base = '/rest/v1/' + TABLE, filter = '?user_id=eq.' + encodeURIComponent(user);
   const expired = JSON.parse(localStorage.getItem(expiredKey(user)));
   if (expired) { state = normalize(expired); renderAll(); }
   const initial = copy(state);
@@ -871,34 +1090,16 @@ function connectSupabase() {
   async function exchange() {
     if (!(await ensureToken()) || !active()) throw new Error('Sesión no disponible');
     const queue = jobs();
-    const rows = await supa(base + filter + '&select=data,updated_at');
+    const row = await readFinances(user);
     if (!active()) return;
-    if (!Array.isArray(rows)) throw new Error('Respuesta inválida');
-    const row = rows[0];
-    if (row && (!row.data || !row.updated_at)) throw new Error('Fila inválida');
     const remote = normalize(copy(row ? row.data : initial));
     const data = copy(remote);
     const conflicts = applyChanges(data, queue.flatMap(([, ops]) => ops));
     let version = row?.updated_at;
     if (row ? !same(remote, data) : hasData(data) || queue.length) {
-      // Un PATCH sin filas indica que otro dispositivo ganó la carrera. Volver a
-      // leer, aplicar solo estos cambios a la última fila y reintentar.
-      const updated_at = new Date(Math.max(Date.now(), (Date.parse(version) || 0) + 1)).toISOString();
-      const headers = { Prefer: 'return=representation' };
-      let result;
-      try {
-        result = row
-          ? await supa(base + filter + '&updated_at=eq.' + encodeURIComponent(version),
-              { method: 'PATCH', body: { data, updated_at }, headers })
-          : await supa(base, { method: 'POST', body: { user_id: user, data, updated_at }, headers });
-      } catch (e) {
-        if (!row && e.code === '23505') return false;
-        throw e;
-      }
+      version = await writeFinances(user, data, version);
       if (!active()) return;
-      if (result?.length === 0) return false;
-      if (!result?.[0]?.updated_at) throw new Error('Escritura sin confirmar');
-      version = result[0].updated_at;
+      if (!version) return false;
     }
     if (first && row && (legacyOwner === user || expired)) {
       const current = new Map(data.movs.map(m => [m.id, m]));
@@ -921,7 +1122,7 @@ function connectSupabase() {
     legacyOwner = null;
     localStorage.setItem(OWNER_KEY, user);
     if (expired) localStorage.removeItem(expiredKey(user));
-    setSync(recoverable(user).length ? 'review' : 'ok');
+    setSync(localSaveFailed ? 'storage' : recoverable(user).length ? 'review' : 'ok');
     return true;
   }
   async function request() {
@@ -940,7 +1141,11 @@ function connectSupabase() {
       if (navigator.locks) await navigator.locks.request(prefix, run);
       else await run();
     } catch (e) {
-      if (active()) setSync(volatile.size ? 'storage' : e.code === '42P01' || e.status === 404 ? 'notable' : 'error');
+      if (active()) {
+        if (volatile.size || localSaveFailed) setSync('storage');
+        else if (!navigator.onLine) setSync('offline');
+        else setSync(e.code === '42P01' || e.status === 404 ? 'notable' : 'error');
+      }
     } finally {
       running = false;
       if (active()) {
@@ -955,10 +1160,16 @@ function connectSupabase() {
 }
 let opNumber = 0;
 const refreshAccount = () => syncAccount?.request();
+function refreshVisibleAccount() {
+  if (!syncAccount) return;
+  const status = $('#sync').dataset.state;
+  if (status === 'ok' || status === 'error' || status === 'offline') setSync(navigator.onLine ? 'wait' : 'offline');
+  refreshAccount();
+}
 addEventListener('focus', refreshAccount);
-addEventListener('pageshow', e => { if (e.persisted) refreshAccount(); });
-addEventListener('online', refreshAccount);
-addEventListener('offline', () => { if (syncAccount) setSync('error'); });
+addEventListener('pageshow', e => { if (e.persisted) refreshVisibleAccount(); });
+addEventListener('online', refreshVisibleAccount);
+addEventListener('offline', () => { if (syncAccount && !localSaveFailed) setSync('offline'); });
 addEventListener('storage', e => {
   if (e.key === AUTH_KEY) {
     const next = JSON.parse(e.newValue);
@@ -966,7 +1177,7 @@ addEventListener('storage', e => {
     else auth = next;
   } else if (e.key === SEEN_KEY || e.key?.startsWith('finanzas-ops:' + auth?.uid + ':')) refreshAccount();
 });
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshAccount(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshVisibleAccount(); });
 $('#form-dialog').addEventListener('close', refreshAccount);
 
 // Las versiones anteriores no distinguían borrados de altas locales sin subir.
@@ -1074,9 +1285,9 @@ const convert = (monto, de, a, t = rate()) => fromUSD(toUSD(monto, de, t), a, t)
 const movUSD = mv => toUSD(mv.monto, cuenta(mv.cuenta)?.moneda, mv.tasa || rate());
 const view$ = usd => state.verEn === 'VES' ? money(fromUSD(usd, 'VES'), 'VES') : money(usd, 'USD');
 
-function balance(c) {
+function balance(c, movements = state.movs) {
   let b = +c.inicial || 0;
-  for (const mv of state.movs) {
+  for (const mv of movements) {
     if (mv.cuenta === c.id) b += mv.tipo === 'ingreso' ? mv.monto : -mv.monto;
     if (mv.tipo === 'transfer' && mv.destino === c.id) b += mv.montoDestino;
   }
@@ -1350,11 +1561,12 @@ function openSettings() {
       <section class="item"><button class="row" style="width:100%" data-act="tasa">
         <span class="title"><div class="name">Tasas y calculadora</div><div class="sub">${state.tasa.bcv ? `${rateTxt('bcv')} · ${rateTxt('usdt')} · ${rateTxt('eur')}` : 'Sin tasas aún'}</div></span></button></section>
       ${window.claude?.use ? '' : `<section class="item"><button class="row" style="width:100%" data-act="${auth ? 'acct-out' : 'acct-in'}">
-        <span class="title"><div class="name">${auth ? esc(auth.email || 'Cuenta') : 'Crear cuenta o iniciar sesión'}</div><div class="sub">${auth ? 'Sincronización activa · pulse para cerrar sesión' : 'Sincronice sus datos entre dispositivos'}</div></span></button></section>`}
+        <span class="title"><div class="name">${auth ? esc(auth.email || 'Cuenta') : 'Crear cuenta o iniciar sesión'}</div><div class="sub">${auth ? 'Pulse para cerrar sesión' : 'Sincronice sus datos entre dispositivos'}</div></span></button></section>`}
     </div>
     ${syncAccount ? `<section class="item">
       <div class="name">Sincronización automática</div>
-      <div class="meta">Cada 15 segundos con la app visible <span id="sync-detail"></span></div>
+      <div class="meta">Al guardar, al abrir Movimientos y cada 15 segundos con la app visible.</div>
+      <div class="meta" id="sync-detail"></div>
       <div class="actions">
         <button class="link" id="sync-now">Sincronizar ahora</button>
         <button class="link" id="sync-review" hidden>Revisar movimientos</button>
@@ -1376,8 +1588,9 @@ function openSettings() {
   if (syncAccount) {
     $('#sync-detail').textContent = $('#sync').textContent;
     $('#sync-review').hidden = !recoverable(syncAccount.user).length;
-    $('#sync-now').onclick = () => { $('#msg-dialog').close(); setSync('wait'); refreshAccount(); };
+    $('#sync-now').onclick = refreshVisibleAccount;
     $('#sync-review').onclick = reviewMovs;
+    refreshVisibleAccount();
   }
   $('#check-upd').onclick = checkUpdate;
 }
@@ -1764,6 +1977,9 @@ function setView(v) {
   for (const k of Object.keys(TITLES)) $('#view-' + k).hidden = k !== v;
   if (v === 'inicio') $('h1').innerHTML = saludo(); else $('h1').textContent = TITLES[v];
   renderAll();
+  // Consultar al entrar incluso si la app nunca perdió el foco. No hacerlo en
+  // renderMovs: una respuesta de la nube también puede redibujar la lista.
+  if (v === 'movs') refreshVisibleAccount();
   scrollTo(0, 0);
 }
 document.querySelector('.tabs').addEventListener('click', e => {

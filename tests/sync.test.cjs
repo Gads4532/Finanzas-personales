@@ -94,13 +94,21 @@ test('dos dispositivos conservan los movimientos ante conflictos, borrados y cor
 
   await web.evaluate(() => removeMov('a'));
   await cloud('b');
-  await sync(app, 'b');
+  // Al entrar en Movimientos, sin cambiar el foco ni tocar controles de sincronización.
+  const opening = pauseNext('GET');
+  await app.evaluate(() => document.querySelector('.tab[data-view="movs"]').click());
+  await until(() => opening.entered, 'Falta la lectura automática al entrar en Movimientos');
+  assert.equal(await app.innerText('#sync'), 'Sincronizando…');
+  opening.resolve();
+  await until(async () => ids(await app.evaluate(() => state)) === 'b', 'Se seguía mostrando el movimiento borrado');
+  assert.match(await app.innerText('#sync'), /Sincronizado con la nube · \d\d:\d\d:\d\d/);
 
   app.offline = true;
   await app.evaluate(() => { localStorage.setItem('offline', '1'); dispatchEvent(new Event('offline')); });
   await add(app, 'c');
   await app.reload();
   assert.equal(ids(await app.evaluate(() => state)), 'b,c');
+  assert.match(await app.innerText('#sync'), /Sin conexión/);
   await add(web, 'd');
   await cloud('b,d');
   app.offline = false;
@@ -212,7 +220,7 @@ test('actualiza sin pulsar botones y espera al borrador y al guardado en la nube
     await route.fulfill({ json: [row] });
   });
   await page.goto(origin);
-  await page.waitForFunction(() => navigator.serviceWorker.controller && document.querySelector('#sync').textContent.includes('Guardado en la nube'));
+  await page.waitForFunction(() => navigator.serviceWorker.controller && document.querySelector('#sync').dataset.state === 'ok');
   await page.evaluate(() => openSettings());
   assert.match(await page.innerText('#msg'), /Sincronización automática/);
   assert.match(await page.innerText('#msg'), /Actualizaciones automáticas/);
