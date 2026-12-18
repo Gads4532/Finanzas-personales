@@ -443,7 +443,16 @@
 
 <script>
 const KEY = 'finanzas-v1';
-const APP_VERSION = '1.10.2';
+const AUTH_KEY = 'finanzas-auth';
+const OWNER_KEY = 'finanzas-owner';
+const expiredKey = user => 'finanzas-expired:' + user;
+let auth = null, previousOwner = null;
+try {
+  auth = JSON.parse(localStorage.getItem(AUTH_KEY));
+  previousOwner = localStorage.getItem(OWNER_KEY);
+} catch {}
+let legacyOwner = auth?.uid && !previousOwner ? auth.uid : null;
+const APP_VERSION = '1.10.3';
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -525,8 +534,15 @@ let state = load();
 const open = new Set();
 function load() {
   let s;
-  try { s = JSON.parse(localStorage.getItem(KEY)); } catch {}
-  return normalize(s);
+  try {
+    if (!previousOwner || previousOwner === auth?.uid) s = JSON.parse(localStorage.getItem(KEY));
+  } catch {}
+  const data = normalize(s);
+  try {
+    const rates = JSON.parse(localStorage.getItem('finanzas-rates'));
+    if (rates?.auto && rates.hora > data.tasa.hora) data.tasa = { ...rates, uso: data.tasa.uso };
+  } catch {}
+  return data;
 }
 function normalize(s) {
   s ||= {};
@@ -539,15 +555,22 @@ function normalize(s) {
   s.verEn ||= 'USD'; s.perfil ||= { nombre: '', apellido: '' };
   return s;
 }
+function storeLocal() {
+  try {
+    if (!auth && previousOwner) { localStorage.removeItem(OWNER_KEY); previousOwner = null; }
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {}
+}
 function save() {
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
+  syncAccount?.save();
+  storeLocal();
   pushCloud();
 }
 
 // ---------- Nube. Tres modos: página de Claude (su almacenamiento), app instalada con cuenta (Supabase),
 // o sin nada: la app funciona igual y guarda en este dispositivo.
-let cloudRef = null, writing = false, dirty = false, pending = false;
-const SYNC_TEXT = { ok: '· Guardado en la nube', local: '· Guardado en este dispositivo', error: '· Sin conexión; se sincronizará al reconectar', wait: '· Conectando…', notable: '· Falta preparar la base de datos' };
+let syncAccount = null, cloudRef = null, writing = false, dirty = false, pending = false;
+const SYNC_TEXT = { ok: '· Guardado en la nube', claude: '· Guardado en Claude', saving: '· Guardando…', review: '· Revisar movimientos en Ajustes', storage: '· Sin espacio para guardar. Mantén la app abierta.', local: '· Guardado en este dispositivo', error: '· Sin conexión; se sincronizará al reconectar', wait: '· Conectando…', notable: '· Falta preparar la base de datos' };
 const setSync = st => { $('#sync').textContent = SYNC_TEXT[st]; };
 
 let retryTimer = 0;
@@ -555,7 +578,7 @@ async function pushCloud() {
   if (!cloudRef) return;
   if (writing) { dirty = true; return; }
   writing = true;
-  try { await cloudRef.set(JSON.parse(JSON.stringify(state))); pending = false; setSync('ok'); }
+  try { await cloudRef.set(JSON.parse(JSON.stringify(state))); pending = false; setSync('claude'); }
   catch (e) {
     pending = true; setSync(e?.code === 'notable' ? 'notable' : 'error');
     clearTimeout(retryTimer); retryTimer = setTimeout(() => { if (pending) pushCloud(); }, 15000);   // insiste hasta que suba
@@ -573,8 +596,6 @@ addEventListener('beforeunload', e => { if (pending || writing) { e.preventDefau
 const SUPA_URL = 'https://vqxtxzmtrgsitgsxtvif.supabase.co';
 const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZxeHR4em10cmdzaXRnc3h0dmlmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2MjQzNTksImV4cCI6MjEwODIwMDM1OX0.9CrCH7vkgr_4-25m22ttDxI1WyTPKVxK-2uEUi801dQ';
 const TABLE = 'finanzas';
-const AUTH_KEY = 'finanzas-auth';
-let auth = null;
 // ---------- Plus: lo que desbloquea el plan de pago. La fecha vive en la tabla «plus» de Supabase,
 // ligada a la cuenta; la app solo la lee. Sin cuenta no hay Plus.
 // PLUS_ON = false: todo abierto para todos y sin rastro de Plus en pantalla. Se enciende cuando exista el cobro.
@@ -585,8 +606,10 @@ let plus = null; try { plus = JSON.parse(localStorage.getItem(PLUS_KEY)); } catc
 const isPlus = () => !PLUS_ON || !!(plus?.hasta && new Date(plus.hasta) > new Date());
 async function fetchPlus() {
   if (!auth) return;
+  const user = auth.uid;
   try {
     const rows = await supa(`/rest/v1/plus?select=hasta,plan&user_id=eq.${auth.uid}`);
+    if (user !== auth?.uid) return;
     plus = rows?.[0] || { hasta: null };
     try { localStorage.setItem(PLUS_KEY, JSON.stringify(plus)); } catch {}
     renderAll();
@@ -622,12 +645,11 @@ function plusDialog(feature) {
       ${!auth && !act ? '<button class="primary" data-plus-acct>Crear cuenta</button>' : '<button class="primary" data-close>Entendido</button>'}
     </div>`);
 }
-try { auth = JSON.parse(localStorage.getItem(AUTH_KEY)); } catch {}
 const saveAuth = a => { auth = a; try { a ? localStorage.setItem(AUTH_KEY, JSON.stringify(a)) : localStorage.removeItem(AUTH_KEY); } catch {} };
 
 async function supa(path, { method = 'GET', body, headers = {}, token } = {}) {
   const res = await fetch(SUPA_URL + path, {
-    method, headers: { apikey: SUPA_KEY, Authorization: `Bearer ${token ?? auth?.access_token ?? SUPA_KEY}`, 'Content-Type': 'application/json', ...headers },
+    method, cache: 'no-store', signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(15000) : undefined, headers: { apikey: SUPA_KEY, Authorization: `Bearer ${token ?? auth?.access_token ?? SUPA_KEY}`, 'Content-Type': 'application/json', ...headers },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
   const text = await res.text();
@@ -644,11 +666,37 @@ const sessionFrom = d => d?.access_token ? { access_token: d.access_token, refre
 async function ensureToken() {
   if (!auth) return false;
   if (auth.expires_at - Date.now() > 60000) return true;
+  const previous = auth;
   try {
-    const d = await supa('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: auth.refresh_token }, token: SUPA_KEY });
-    saveAuth(sessionFrom(d)); return true;
+    const saved = JSON.parse(localStorage.getItem(AUTH_KEY));
+    if (saved?.uid === auth.uid && saved.expires_at > auth.expires_at) { auth = saved; return true; }
+    const d = await supa('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: { refresh_token: previous.refresh_token }, token: SUPA_KEY });
+    const next = sessionFrom(d);
+    if (auth !== previous || next?.uid !== previous.uid) return false;
+    saveAuth(next); return true;
   } catch (e) {
-    if (e.status === 400 || e.status === 401) { saveAuth(null); renderAll(); setSync('local'); }
+    if (auth === previous && (e.status === 400 || e.status === 401)) {
+      // La cola sigue asociada al usuario incluso si hay que iniciar sesión de nuevo.
+      syncAccount?.stop(); syncAccount = null;
+      try {
+        localStorage.setItem(expiredKey(previous.uid), JSON.stringify(state));
+        localStorage.removeItem(KEY);
+        localStorage.removeItem(OWNER_KEY);
+        previousOwner = null;
+      } catch {
+        localStorage.setItem(OWNER_KEY, previous.uid);
+        previousOwner = previous.uid;
+      }
+      saveAuth(null);
+      plus = null; localStorage.removeItem(PLUS_KEY);
+      state = normalize({ tasa: state.tasa });
+      $('#form-dialog').close();
+      $('#msg-dialog').close();
+      open.clear();
+      renderAll();
+      setSync('local');
+      toast('Inicia sesión otra vez para sincronizar los movimientos.');
+    }
     return false;
   }
 }
@@ -698,8 +746,16 @@ function accountForm(mode = 'in') {
 }
 
 async function signOut() {
-  try { await supa('/auth/v1/logout', { method: 'POST' }); } catch {}
-  saveAuth(null); cloudRef = null; clearInterval(pollTimer); pollTimer = 0; lastSeen = ''; localStorage.removeItem(SEEN_KEY);
+  if (syncAccount?.pending()) {
+    refreshAccount();
+    dialogResult('Cambios pendientes', 'Espera a que se guarden tus cambios antes de cerrar sesión.');
+    return;
+  }
+  const token = auth?.access_token;
+  syncAccount?.stop(); syncAccount = null;
+  supa('/auth/v1/logout?scope=local', { method: 'POST', token }).catch(() => {});
+  saveAuth(null); cloudRef = null; localStorage.removeItem(SEEN_KEY); localStorage.removeItem(OWNER_KEY);
+  previousOwner = legacyOwner = null;
   plus = null; localStorage.removeItem(PLUS_KEY);
   // El teléfono queda vacío, como recién instalado; todo sigue en la cuenta y vuelve al entrar. Solo se conservan las tasas.
   const tasa = state.tasa;
@@ -709,44 +765,254 @@ async function signOut() {
   openForm('perfil', null, { bienvenida: true });
 }
 
-// Un registro por persona en la tabla «finanzas»: {user_id, data, updated_at}.
-let pollTimer = 0, lastSeen = '';
-const SEEN_KEY = 'finanzas-seen';   // qué versión de la nube ya tiene este teléfono
+// Un registro por persona. Cada dispositivo guarda las operaciones pendientes,
+// no una copia entera que pueda sobrescribir movimientos de otro dispositivo.
+const SEEN_KEY = 'finanzas-seen';
 const hasData = st => st.cuentas.length || st.movs.length || st.metas.length;
-async function connectSupabase() {
+const collections = ['cuentas', 'metas', 'categorias', 'movs', 'programados'];
+const maps = ['presupuestos', 'esperado'];
+const copy = obj => JSON.parse(JSON.stringify(obj));
+// jsonb puede devolver las mismas propiedades en otro orden.
+const stable = value => JSON.stringify(value, (k, v) => v && typeof v === 'object' && !Array.isArray(v)
+  ? Object.fromEntries(Object.keys(v).sort().map(key => [key, v[key]])) : v);
+const same = (a, b) => a === b || stable(a) === stable(b);
+function changeSet(before, after) {
+  const ops = [];
+  function diff(key, a, b) {
+    for (const id of new Set([...a.keys(), ...b.keys()])) {
+      const was = a.get(id) ?? null, value = b.get(id) ?? null;
+      if (!same(was, value)) ops.push({ key, id, was, value });
+    }
+  }
+  const byId = list => new Map(list.map(item => [item.id, item]));
+  for (const key of collections) diff(key, byId(before[key]), byId(after[key]));
+  for (const key of maps) diff(key, new Map(Object.entries(before[key])), new Map(Object.entries(after[key])));
+  for (const key of ['verEn', 'perfil', 'tasa']) {
+    if (!same(before[key], after[key])) ops.push({ key, was: before[key], value: after[key] });
+  }
+  // Crear primero las cuentas de los movimientos recuperados y eliminarlas
+  // solo tras quitar sus movimientos, sin reordenar guardados sucesivos.
+  const removeParent = op => op.value === null && ['cuentas', 'metas', 'categorias'].includes(op.key);
+  return [...ops.filter(op => !removeParent(op)), ...ops.filter(removeParent)];
+}
+
+function applyChanges(data, operations) {
+  const conflicts = [];
+  for (const op of operations) {
+    const { key, id, was, value } = op;
+    if (collections.includes(key)) {
+      const list = data[key], at = list.findIndex(item => item.id === id);
+      const current = list[at] ?? null;
+      if (same(current, value)) continue; // respuesta perdida tras una escritura correcta
+      // Ante una edición simultánea del mismo registro prevalece la cuenta.
+      const linked = !value && (
+        (key === 'cuentas' && [...data.movs, ...data.programados].some(m => m.cuenta === id || m.destino === id)) ||
+        (key === 'metas' && data.movs.some(m => m.meta === id)) ||
+        (key === 'categorias' && [...data.movs, ...data.programados].some(m => m.categoria === id)));
+      const orphan = value && (key === 'movs' || key === 'programados') && (
+        [value.cuenta, value.destino].some(ref => ref && !data.cuentas.some(a => a.id === ref)) ||
+        (value.meta && !data.metas.some(m => m.id === value.meta)));
+      if (!same(current, was) || linked || orphan) { conflicts.push(op); continue; }
+      if (!value) list.splice(at, 1);
+      else if (at < 0) list.push(value);
+      else list[at] = value;
+    } else if (maps.includes(key)) {
+      if ((data[key][id] ?? null) !== was) continue;
+      if (value === null) delete data[key][id]; else data[key][id] = value;
+    } else if (key === 'tasa' || key === 'verEn' || key === 'perfil') {
+      data[key] = value;
+    }
+  }
+  return conflicts;
+}
+
+function connectSupabase() {
+  const user = auth.uid, prefix = 'finanzas-ops:' + user + ':';
+  const base = '/rest/v1/' + TABLE, filter = '?user_id=eq.' + encodeURIComponent(user);
+  const expired = JSON.parse(localStorage.getItem(expiredKey(user)));
+  if (expired) { state = normalize(expired); renderAll(); }
+  const initial = copy(state);
+  let snapshot = copy(initial), running = false, again = false, first = true, timer;
+  const volatile = new Map(); // si el navegador se queda sin almacenamiento, reintentar en memoria
+  const active = () => syncAccount === account && auth?.uid === user;
+  function jobs() {
+    const queue = new Map(volatile);
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith(prefix)) {
+        const entry = localStorage.getItem(key);
+        if (entry) queue.set(key, JSON.parse(entry));
+      }
+    }
+    return [...queue].sort(([a],[b]) => a.localeCompare(b));
+  }
+  const account = syncAccount = {
+    user,
+    pending: () => jobs().length > 0,
+    save() {
+      const next = copy(state), operations = changeSet(snapshot, next);
+      snapshot = next;
+      if (!operations.length) return;
+      const key = prefix + Date.now() + '-' + String(++opNumber).padStart(8, '0') + '-' + uid();
+      try { localStorage.setItem(key, JSON.stringify(operations)); }
+      catch { volatile.set(key, operations); }
+      setSync('saving');
+      request();
+    },
+    rates() { snapshot.tasa = copy(state.tasa); },
+    stop() { clearTimeout(timer); },
+    request,
+  };
+
+  async function exchange() {
+    if (!(await ensureToken()) || !active()) throw new Error('Sesión no disponible');
+    const queue = jobs();
+    const rows = await supa(base + filter + '&select=data,updated_at');
+    if (!active()) return;
+    if (!Array.isArray(rows)) throw new Error('Respuesta inválida');
+    const row = rows[0];
+    if (row && (!row.data || !row.updated_at)) throw new Error('Fila inválida');
+    const remote = normalize(copy(row ? row.data : initial));
+    const data = copy(remote);
+    const conflicts = applyChanges(data, queue.flatMap(([, ops]) => ops));
+    let version = row?.updated_at;
+    if (row ? !same(remote, data) : hasData(data) || queue.length) {
+      // Un PATCH sin filas indica que otro dispositivo ganó la carrera. Volver a
+      // leer, aplicar solo estos cambios a la última fila y reintentar.
+      const updated_at = new Date(Math.max(Date.now(), (Date.parse(version) || 0) + 1)).toISOString();
+      const headers = { Prefer: 'return=representation' };
+      let result;
+      try {
+        result = row
+          ? await supa(base + filter + '&updated_at=eq.' + encodeURIComponent(version),
+              { method: 'PATCH', body: { data, updated_at }, headers })
+          : await supa(base, { method: 'POST', body: { user_id: user, data, updated_at }, headers });
+      } catch (e) {
+        if (!row && e.code === '23505') return false;
+        throw e;
+      }
+      if (!active()) return;
+      if (result?.length === 0) return false;
+      if (!result?.[0]?.updated_at) throw new Error('Escritura sin confirmar');
+      version = result[0].updated_at;
+    }
+    if (first && row && (legacyOwner === user || expired)) {
+      const current = new Map(data.movs.map(m => [m.id, m]));
+      const edited = new Set(queue.flatMap(([, ops]) => ops.filter(op => op.key === 'movs').map(op => op.id)));
+      rememberMovs(user, initial, initial.movs.filter(m => !edited.has(m.id) && !same(m, current.get(m.id))));
+    }
+    first = false;
+    rememberMovs(user, state, conflicts.filter(o => o.key === 'movs' && o.value).map(o => o.value));
+    for (const [key] of queue) { localStorage.removeItem(key); volatile.delete(key); }
+    // Un guardado durante el GET/PATCH ya dejó su propia operación duradera.
+    if (jobs().length) { again = true; return true; }
+    // Los formularios de edición conservan referencias a objetos de state.
+    if ($('#form-dialog').open) { setSync('wait'); return true; }
+    if (state.tasa.auto && state.tasa.hora > data.tasa.hora) data.tasa = { ...state.tasa, uso: data.tasa.uso };
+    if (!same(state, data)) { state = data; renderAll(); }
+    snapshot = copy(state);
+    storeLocal();
+    if (version) localStorage.setItem(SEEN_KEY, version);
+    previousOwner = user;
+    legacyOwner = null;
+    localStorage.setItem(OWNER_KEY, user);
+    if (expired) localStorage.removeItem(expiredKey(user));
+    setSync(recoverable(user).length ? 'review' : 'ok');
+    return true;
+  }
+  async function request() {
+    if (!active()) return;
+    if (running) { again = true; return; }
+    clearTimeout(timer);
+    running = true;
+    try {
+      if (!navigator.onLine) throw new Error('Sin conexión');
+      const run = async () => {
+        for (let attempt = 0; attempt < 4 && active(); attempt++) {
+          if (await exchange()) return;
+        }
+        throw new Error('Se reintentará la sincronización');
+      };
+      if (navigator.locks) await navigator.locks.request(prefix, run);
+      else await run();
+    } catch (e) {
+      if (active()) setSync(volatile.size ? 'storage' : e.code === '42P01' || e.status === 404 ? 'notable' : 'error');
+    } finally {
+      running = false;
+      if (active()) {
+        if (again) { again = false; request(); }
+        else timer = setTimeout(() => { if (document.visibilityState === 'visible' || account.pending()) request(); }, 15000);
+      }
+    }
+  }
   setSync('wait');
-  if (!(await ensureToken())) { setSync(auth ? 'error' : 'local'); return; }
-  const uid = auth.uid;
+  request();
   fetchPlus();
-  cloudRef = { set: async data => {
-    if (!(await ensureToken())) throw new Error('sin sesión');
-    const rows = await supa(`/rest/v1/${TABLE}`, { method: 'POST', body: { user_id: uid, data, updated_at: new Date().toISOString() },
-      headers: { Prefer: 'resolution=merge-duplicates,return=representation' } }).catch(e => { if (e.code === '42P01' || e.status === 404) e.code = 'notable'; throw e; });
-    lastSeen = rows?.[0]?.updated_at || lastSeen; try { localStorage.setItem(SEEN_KEY, lastSeen); } catch {}
-  } };
-  lastSeen = localStorage.getItem(SEEN_KEY) || '';
-  // La cuenta manda, siempre y sin preguntar. Lo único que va del teléfono a la nube es lo que aún no se subió.
-  const pull = async () => {
-    if (!auth || writing || dirty || !navigator.onLine) return;
-    if (pending) { pushCloud(); return; }
-    if (!(await ensureToken())) return;
-    let rows;
-    try { rows = await supa(`/rest/v1/${TABLE}?select=data,updated_at&user_id=eq.${uid}`); }
-    catch (e) { setSync(e.code === '42P01' || e.status === 404 ? 'notable' : 'error'); return; }
-    const row = rows?.[0];
-    if (!row) { if (hasData(state)) pushCloud(); else setSync('ok'); return; }   // cuenta nueva: sube lo del teléfono
-    if (row.updated_at === lastSeen) { setSync('ok'); return; }
-    adopt(normalize(row.data), row.updated_at);
-  };
-  const adopt = (remote, at) => {
-    lastSeen = at; try { localStorage.setItem(SEEN_KEY, lastSeen); } catch {}
-    if (JSON.stringify(remote) !== JSON.stringify(state)) { state = remote; try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} renderAll(); }
-    setSync('ok');
-  };
-  await pull();
-  clearInterval(pollTimer);
-  pollTimer = setInterval(() => { if (document.visibilityState === 'visible') pull(); }, 30000);
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') pull(); });
+}
+let opNumber = 0;
+const refreshAccount = () => syncAccount?.request();
+addEventListener('focus', refreshAccount);
+addEventListener('online', refreshAccount);
+addEventListener('offline', () => { if (syncAccount) setSync('error'); });
+addEventListener('storage', e => {
+  if (e.key === AUTH_KEY) {
+    const next = JSON.parse(e.newValue);
+    if (auth?.uid !== next?.uid) location.reload();
+    else auth = next;
+  } else if (e.key === SEEN_KEY || e.key?.startsWith('finanzas-ops:' + auth?.uid + ':')) refreshAccount();
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshAccount(); });
+$('#form-dialog').addEventListener('close', refreshAccount);
+
+// Las versiones anteriores no distinguían borrados de altas locales sin subir.
+// Guardar aparte lo que solo existe aquí sin resucitar borrados automáticamente.
+const recoveryKey = user => 'finanzas-review:' + user;
+function recoverable(user) {
+  return JSON.parse(localStorage.getItem(recoveryKey(user)) || '[]');
+}
+function rememberMovs(user, local, list) {
+  if (!list.length) return;
+  const items = recoverable(user);
+  for (const mov of list) {
+    const accounts = local.cuentas.filter(c => c.id === mov.cuenta || c.id === mov.destino);
+    const category = local.categorias.find(c => c.id === mov.categoria);
+    const goal = local.metas.find(m => m.id === mov.meta);
+    const index = items.findIndex(x => x.mov.id === mov.id);
+    items[index < 0 ? items.length : index] = { mov, accounts, category, goal };
+  }
+  localStorage.setItem(recoveryKey(user), JSON.stringify(items));
+}
+function reviewMovs() {
+  const user = auth?.uid;
+  if (!user) return;
+  const items = recoverable(user);
+  const label = m => esc(m.nota || categoria(m.categoria).nombre);
+  showMsg('<h2>Movimientos por revisar</h2><p class="meta">Esta copia del dispositivo difiere de la cuenta. Recupera solo los movimientos que quieras conservar.</p>' +
+    items.map(({ mov, accounts }, i) => {
+      const current = state.movs.find(m => m.id === mov.id);
+      const currency = accounts.find(c => c.id === mov.cuenta)?.moneda;
+      return '<section class="item"><div class="name">' + label(mov) + '</div><div class="sub">' +
+        esc(mov.fecha) + ' · ' + esc(money(mov.monto, currency)) + '</div>' +
+        (current ? '<div class="sub">En la cuenta · ' + label(current) + ' · ' + esc(money(current.monto, currency)) + '</div>' : '') +
+        '<div class="actions"><button class="link" data-recover="' + i + '">' + (current ? 'Usar esta copia' : 'Recuperar') +
+        '</button><button class="link" data-skip="' + i + '">Omitir</button></div></section>';
+    }).join('') + '<div class="dialog-actions"><button class="primary" data-close>Listo</button></div>');
+  $('#msg').querySelectorAll('[data-recover], [data-skip]').forEach(button => button.onclick = () => {
+    if (user !== auth?.uid) return;
+    const index = Number(button.dataset.recover ?? button.dataset.skip);
+    const { mov, accounts, category, goal } = items[index];
+    if (button.hasAttribute('data-recover')) {
+      for (const c of accounts) if (!cuenta(c.id)) state.cuentas.push(c);
+      if (goal && !meta(goal.id)) state.metas.push(goal);
+      if (category && !state.categorias.some(c => c.id === category.id)) state.categorias.push(category);
+      const at = state.movs.findIndex(m => m.id === mov.id);
+      state.movs[at < 0 ? state.movs.length : at] = mov;
+      save(); renderAll();
+    }
+    const rest = recoverable(user).filter(x => x.mov.id !== mov.id);
+    localStorage.setItem(recoveryKey(user), JSON.stringify(rest));
+    if (rest.length) reviewMovs();
+    else { $('#msg-dialog').close(); refreshAccount(); }
+  });
 }
 
 async function connectCloud() {
@@ -766,10 +1032,10 @@ async function connectCloud() {
       state = normalize(structuredClone(snap.data()));
       try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
       renderAll();
-      setSync('ok');
+      setSync('claude');
     } else if (first && hasData(state)) {
       pushCloud(); // Primera vez: sube lo que ya había en este dispositivo.
-    } else setSync('ok');
+    } else setSync('claude');
     first = false;
   }, () => setSync('error'));
 }
@@ -880,7 +1146,10 @@ async function fetchRate(manual = false) {
   // Guarda el valor anterior para enseñar si subió o bajó.
   for (const k of keys) { if (state.tasa[k] && state.tasa[k] !== got[k]) state.tasa.prev[k] = state.tasa[k]; state.tasa[k] = got[k]; if (at[k]) state.tasa.at[k] = at[k]; }
   state.tasa.fecha = today(); state.tasa.hora = Date.now(); state.tasa.auto = true;
-  save(); renderAll();
+  // Las cotizaciones automáticas son una caché local, nunca una edición de la cuenta.
+  syncAccount?.rates();
+  try { localStorage.setItem('finanzas-rates', JSON.stringify(state.tasa)); } catch {}
+  renderAll();
   if ($('#form-dialog').open && formKind === 'tasa') FORMS.tasa.refresh();
   if (manual) toast(`Tasas al día · BCV ${rateTxt('bcv')}`);
 }
@@ -1081,6 +1350,15 @@ function openSettings() {
     <div class="ver"><span>v${APP_VERSION}</span><button class="link" id="check-upd">Buscar actualización</button></div>
     <div class="dialog-actions"><button class="primary" data-close>Listo</button></div>`);
   setupBackup();
+  if (syncAccount) {
+    const row = document.createElement('div');
+    row.className = 'backup';
+    row.innerHTML = '<button class="link" id="sync-now">Sincronizar ahora</button>' +
+      (recoverable(syncAccount.user).length ? '<button class="link" id="sync-review">Revisar movimientos</button>' : '');
+    $('#backup').before(row);
+    $('#sync-now').onclick = () => { $('#msg-dialog').close(); setSync('wait'); refreshAccount(); };
+    if ($('#sync-review')) $('#sync-review').onclick = reviewMovs;
+  }
   $('#check-upd').onclick = checkUpdate;
 }
 
@@ -2197,7 +2475,7 @@ $('#msg-dialog').addEventListener('click', async e => {
 $('#form-dialog').addEventListener('close', () => setTimeout(() => offerInstall(), 400));
 
 renderAll();
-if (!state.perfil.nombre) openForm('perfil', null, { bienvenida: true });
+if (!state.perfil.nombre && !auth) openForm('perfil', null, { bienvenida: true });
 else setTimeout(() => offerInstall(), 1200);
 setSync('local');
 connectCloud();
