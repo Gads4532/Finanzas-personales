@@ -1,7 +1,7 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4",
-  "size": 73027,
-  "sha256": "fa96d4ffcdd11d33c9461d12e10bfa1084641d04d940dac90a9faf1dd8b19814",
-  "notes": "En Horario diario elige 12 h con AM y PM o 24 h. Pausa recuerda tu elección y la muestra al editar las horas, en el próximo cambio y durante la espera. Tu horario se conserva con los mismos minutos."
+  "versionCode": 6,
+  "versionName": "1.5",
+  "size": 81425,
+  "sha256": "d72e51116263617978a9dd1a74d04fb588122e391fcb6d609c57656f5f112210",
+  "notes": "Nuevo acceso a Escala de grises. Abre Corrección de color desde Pausa o añade el icono Grises a Inicio. En Configurar acceso directo te explicamos cómo activar el botón de Android para cambiar entre gris y color con un toque. No se piden permisos nuevos."
 }
