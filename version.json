@@ -1,7 +1,7 @@
 {
-  "versionCode": 7,
-  "versionName": "1.6",
-  "size": 81425,
-  "sha256": "6383b37511e3fbc97d1b0c0c4c93e03dd8e52cc2006fbea61c552b22d3a6bd1a",
-  "notes": "Ahora verás Escala de grises debajo de WhatsApp, antes del horario. Toca Configurar acceso directo para ver cómo cambiar entre gris y color con el botón de Android. Puedes tocar el número de versión de la parte superior para buscar actualizaciones."
+  "versionCode": 8,
+  "versionName": "1.7",
+  "size": 85521,
+  "sha256": "e9442ef2db3a2d4d341adcf690354603ee35a565fd25497f37286f9e78c0a53e",
+  "notes": "Nuevo interruptor de escala de grises en Pausa. Para usarlo hace falta autorizar una vez desde una PC con ADB el permiso opcional WRITE_SECURE_SETTINGS. Es un permiso amplio para cambiar ajustes protegidos. Pausa solo lo usa para la corrección de color. La guía para concederlo y retirarlo está dentro de la app. Tus avisos y horarios funcionan sin este permiso."
 }
