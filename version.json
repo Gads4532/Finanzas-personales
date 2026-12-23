@@ -1,7 +1,7 @@
 {
-  "versionCode": 14,
-  "versionName": "1.13",
+  "versionCode": 15,
+  "versionName": "1.14",
   "size": 130851,
-  "sha256": "6012420e09a5a4a58e7a5d42a94599b30b5485d9954acc7eab64c3dcb3116edc",
-  "notes": "Cada estado de Nube tiene su propio mensaje. Desde «Con sueño», Nube te pide que evites entrar en la app que elegiste, recuerda que seguir entrando por costumbre nos hace daño y te anima a aprovechar el tiempo.\n\nEn Bloqueador → Ver metas, sigue la racha de Nube. Mantenerlo Despierto o Tranquilo en todas tus apps da 20 XP al cerrar el día. Suma 30 XP extra en el tercer día seguido y 70 en el séptimo. Los bonos se repiten cada siete días de racha.\n\nCon el límite inicial de 10, Nube se mantiene bien hasta 3 aperturas por app. Puedes ganar los mismos puntos sin abrirlas. Salir de un aviso y probar el bloqueador no dan XP. Solo se tienen en cuenta las entradas registradas por Pausa."
+  "sha256": "f3d56dee715d4a3cf36e6153ec7f1e10cc5230ddeb4f790498321ebadddbe343",
+  "notes": "Nube Despierto da 30 XP al día y Tranquilo da 20 XP. Recibes un solo premio diario según la app que más abriste. Ambos estados mantienen la racha.\n\nSe conservan tus puntos y los bonos de 30 XP extra al tercer día y 70 al séptimo. Consulta tu progreso en Bloqueador → Ver metas."
 }
