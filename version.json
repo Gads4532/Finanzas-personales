@@ -1,7 +1,7 @@
 {
-  "versionCode": 15,
-  "versionName": "1.14",
-  "size": 130851,
-  "sha256": "f3d56dee715d4a3cf36e6153ec7f1e10cc5230ddeb4f790498321ebadddbe343",
-  "notes": "Nube Despierto da 30 XP al día y Tranquilo da 20 XP. Recibes un solo premio diario según la app que más abriste. Ambos estados mantienen la racha.\n\nSe conservan tus puntos y los bonos de 30 XP extra al tercer día y 70 al séptimo. Consulta tu progreso en Bloqueador → Ver metas."
+  "versionCode": 16,
+  "versionName": "1.15",
+  "size": 134947,
+  "sha256": "a9173e1a95d3fee47b22943f33506d7fcbb3c5d1d873636f4f91a4306cc1d38b",
+  "notes": "Cada día que termines con Nube Despierto o Tranquilo encenderás una llama animada. Sigue tu racha en Bloqueador → Ver metas. Ganas 30 XP extra al tercer día y 70 al séptimo de cada bloque.\n\nDespierto suma 30 XP y Tranquilo suma 20. Con sueño resta 10 XP, Cansado resta 20 y Dormido resta 30. Estos tres estados cortan la racha. Al cerrar el día solo cuenta el estado más cansado que alcanzó Nube en cualquier app.\n\nEl saldo puede quedar en negativo. Se conservan tus XP y no se aplican descuentos por días anteriores a la actualización."
 }
