@@ -1,7 +1,7 @@
 {
-  "versionCode": 11,
-  "versionName": "1.10",
+  "versionCode": 12,
+  "versionName": "1.11",
   "size": 126755,
-  "sha256": "d7e377089fca9c4dc5071bdef6f078d1405ac26d2326896b53f5d99a32b5655a",
-  "notes": "Nube ahora respira, se balancea y parpadea mientras está en pantalla. Al acercarte a la meta de cada app, cabecea, bosteza y se queda dormida.\n\nEntra en Bloqueador → Probar el bloqueador para ver las cinco etapas animadas en 12 segundos sin modificar tus estadísticas. Si tienes las animaciones de Android desactivadas, Nube conserva su postura sin moverse.\n\nSe mantienen tus apps, metas y horarios. Sin permisos nuevos."
+  "sha256": "dd293d45045ac6e7bc40fcb07643f7814fcbadb1dbbd15f7c8c6426091569f0d",
+  "notes": "Cada versión de Nube tiene su propia animación. Despierta mira a ambos lados, Tranquila se mece, Con sueño cabecea, Cansada bosteza y Dormida respira lentamente mientras flota una pequeña «Z».\n\nVe a Bloqueador → Probar el bloqueador y usa las flechas para ver una animación en bucle o elegir «Las cinco». Las cifras de la vista previa son ejemplos. Tus aperturas, metas y rachas se conservan.\n\nSin permisos nuevos. Si desactivaste las animaciones de Android, Nube mantendrá su postura fija."
 }
