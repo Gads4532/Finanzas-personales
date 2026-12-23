@@ -1,7 +1,7 @@
 {
-  "versionCode": 17,
-  "versionName": "1.16",
-  "size": 143139,
-  "sha256": "9345833f719cf0c4c8d6e68b490cdd733485227fcb1f40f874b3064d8f3b8c44",
-  "notes": "Mejora la detección de WhatsApp y de las demás apps elegidas al abrirlas desde Minimalist Phone, otros lanzadores o Recientes.\n\nSi una app se abre sin aviso, entra en Bloqueador → Reforzar detección → Abrir ajustes. Permite el acceso a datos de uso para Pausa y mantén activado «En todo el teléfono». Es un refuerzo opcional y local. Android puede mostrar la app un instante.\n\nEn Mis apps verás los intentos externos y las entradas sin aviso. Volver a Inicio desde el aviso no suma aperturas. Se conservan tus ajustes, XP y racha."
+  "versionCode": 18,
+  "versionName": "1.17",
+  "size": 143214,
+  "sha256": "fd15bc8b536033a0dffc7d45a7114af33f59db450451052b42cf0c46f6265da7",
+  "notes": "Ahora puedes activar el bloqueador desde la tarjeta de Nube en la pantalla principal.\n\nSi Android deniega el acceso, toca «¿Acceso denegado?» y «Abrir ficha de Pausa». Si confías en la app y Android ofrece la opción, permite los ajustes restringidos. Vuelve a Pausa y toca «Activar Accesibilidad». En las aplicaciones instaladas de Accesibilidad, activa «Pausa · Bloqueador» y confirma el permiso.\n\nCuando Android conecte el servicio, verás «Conectado». También se corrige un caso en el que una ventana flotante de Minimalist Phone podía ocultar una apertura. No se añaden permisos nuevos."
 }
