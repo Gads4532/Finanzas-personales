@@ -1,7 +1,7 @@
 {
-  "versionCode": 9,
-  "versionName": "1.8",
-  "size": 114400,
-  "sha256": "e63fea045eb55ffc37610f3297c05c3116859b9e8ff8bc41882bf009f71be7fb",
-  "notes": "Conoce a Nube en Aperturas. Elige una app y crea su icono de Pausa en Inicio. Al usarlo verás el contador y podrás respirar antes de decidir si entras. La otra app solo se abre si confirmas. Quita de Inicio el icono original sin desinstalar la app.\n\nPuedes ajustar la espera, la meta por app y qué pasa al alcanzarla. Nube se cansa con cada tramo de la meta. Consulta tus rachas y tu semana.\n\nSolo se cuentan y pausan los accesos desde Pausa o los iconos que creas aquí. El icono original, las notificaciones, los enlaces y Recientes quedan fuera. Sin nuevos permisos. Tus datos se guardan en el teléfono."
+  "versionCode": 10,
+  "versionName": "1.9",
+  "size": 122659,
+  "sha256": "35da4166db51a517b1b86528285e2bd9e9fa51147b08a625ff321db0290ff632",
+  "notes": "Ahora encontrarás el Bloqueador en la primera tarjeta de Pausa. Nube tiene un diseño más sobrio y se va cansando según tus aperturas. Usa «Probar el bloqueador» para ver un ejemplo sin cambiar tus métricas.\n\nElige tus apps y activa «En todo el teléfono» para que la pausa aparezca también al entrar desde Minimalist Phone, enlaces, notificaciones o Recientes. Android te pedirá activar «Pausa · Bloqueador» en Accesibilidad. Conservas tus apps elegidas, metas y rachas.\n\nEl servicio usa los cambios de ventana sin leer mensajes ni enviar datos de uso. Android puede mostrar un instante de la app o no avisar de alguna apertura. Para ver primero a Nube, usa el acceso directo de Pausa."
 }
