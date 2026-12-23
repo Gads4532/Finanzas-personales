@@ -1,7 +1,7 @@
 {
-  "versionCode": 21,
-  "versionName": "1.20",
-  "size": 163694,
-  "sha256": "8f0cc71b7db9a8f75ee68e360ca6c324ea89a001012eff5a22cd5855be88a91b",
-  "notes": "Cada apertura adicional en una app donde Nube ya está Dormido resta otros 5 XP. Si se duerme en la apertura 10, son −30 XP. Con 11, −35 XP. Con 12, −40 XP.\n\nLa base de −30 XP se aplica una sola vez al día. Los descuentos extra se acumulan entre apps según los rangos de cada una. Solo cuentan las nuevas entradas. Volver a Inicio no resta XP.\n\nEn el aviso verás cuánto perderías si entras. En «Ver metas» puedes revisar el total pendiente antes de que se descuente al cerrar el día."
+  "versionCode": 22,
+  "versionName": "1.21",
+  "size": 167790,
+  "sha256": "717c1a7d6ccff5a09268387361955c6aac904ff5e678cc3b9a9a96883ac40ddf",
+  "notes": "«Volver a Inicio» es mucho más grande. «Continuar» conserva tu tiempo de pulsación. Verás los XP junto al estado de Nube.\n\nCada intento detectado de abrir WhatsApp o WhatsApp Business cuenta una vez, aunque vuelvas a Inicio o no aparezca el aviso. Continuar no suma otra apertura. Las demás apps mantienen su conteo anterior.\n\nPausa prepara la pantalla opaca por adelantado. Si activaste Reforzar detección, los toques en el lanzador aceleran las comprobaciones sin leer texto. Android aún puede mostrar contenido antes de avisar a Pausa. Para ver a Nube antes de iniciar WhatsApp, crea y usa su acceso directo desde Mis apps."
 }
