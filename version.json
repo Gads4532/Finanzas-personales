@@ -1,7 +1,7 @@
 {
-  "versionCode": 26,
-  "versionName": "1.25",
-  "size": 180157,
-  "sha256": "077f3078e79002b05b3581a8053bff7c5cd8ba2b1bfb0ee9b6e743b9f313479c",
-  "notes": "Nube muestra su estado en una palabra junto a la animación. Los XP, tus límites y el aviso de la próxima bajada se mantienen por separado.\n\nPara usar los iconos habituales de Android y Minimalist Phone, abre Bloqueador y activa «Anticipar al tocar». Pausa compara la etiqueta que envía Inicio con tus apps elegidas en el teléfono, sin guardarla. El toque solo adelanta la cubierta. Las aperturas se cuentan como antes.\n\nDebajo del interruptor verás si el último aviso se activó por el toque o al detectar la app. Si el lanzador omite la etiqueta o avisa tarde, Android podría mostrar contenido un instante."
+  "versionCode": 27,
+  "versionName": "1.26",
+  "size": 184253,
+  "sha256": "2d1b78377ad074cbf3c59982f474090702973b10668dd322c094e933983c8020",
+  "notes": "Ahora puedes elegir cuánto dura cada sesión. En Bloqueador → Mis apps, toca «Duración por sesión» debajo del nombre de la app. También puedes definir una duración general. Elige entre 1 segundo y 3 horas o deja «Sin límite» como hasta ahora.\n\nCon «En todo el teléfono» activo, verás la duración antes de entrar y un reloj con el tiempo restante mientras usas la app. La espera y la pulsación no consumen tiempo.\n\nCuando se agote, volverá Nube. Puedes ir a Inicio o, si tu límite diario lo permite, renovar con «Continuar» sin sumar otra apertura ni cambiar los XP."
 }
