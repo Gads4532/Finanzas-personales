@@ -1,7 +1,7 @@
 {
-  "versionCode": 20,
-  "versionName": "1.19",
+  "versionCode": 21,
+  "versionName": "1.20",
   "size": 163694,
-  "sha256": "2da3fbaa430d3d8d8e48218a2702e4149bb739e517d7f574108f950f83f1dc31",
-  "notes": "Ahora Nube puede sugerir rangos según tus aperturas. Ve a Bloqueador → Mis apps → Estados de Nube → Calcular rangos.\n\nCon al menos 7 días registrados de los últimos 14, Pausa usa la mediana de aperturas de esa app, sin superar tu límite. Con menos datos, usa el límite como referencia. Todo se calcula en tu teléfono.\n\nRevisa los cinco estados y sus XP. Toca «Usar rangos» para editarlos y «Guardar» para aplicarlos. Tus ajustes actuales se conservan hasta que decidas cambiarlos.\n\nEn «Cómo se mide» encontrarás el cálculo y los estudios sobre atención. Los rangos son metas personales y no miden tu fatiga."
+  "sha256": "8f0cc71b7db9a8f75ee68e360ca6c324ea89a001012eff5a22cd5855be88a91b",
+  "notes": "Cada apertura adicional en una app donde Nube ya está Dormido resta otros 5 XP. Si se duerme en la apertura 10, son −30 XP. Con 11, −35 XP. Con 12, −40 XP.\n\nLa base de −30 XP se aplica una sola vez al día. Los descuentos extra se acumulan entre apps según los rangos de cada una. Solo cuentan las nuevas entradas. Volver a Inicio no resta XP.\n\nEn el aviso verás cuánto perderías si entras. En «Ver metas» puedes revisar el total pendiente antes de que se descuente al cerrar el día."
 }
