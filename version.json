@@ -1,7 +1,7 @@
 {
-  "versionCode": 16,
-  "versionName": "1.15",
-  "size": 134947,
-  "sha256": "a9173e1a95d3fee47b22943f33506d7fcbb3c5d1d873636f4f91a4306cc1d38b",
-  "notes": "Cada día que termines con Nube Despierto o Tranquilo encenderás una llama animada. Sigue tu racha en Bloqueador → Ver metas. Ganas 30 XP extra al tercer día y 70 al séptimo de cada bloque.\n\nDespierto suma 30 XP y Tranquilo suma 20. Con sueño resta 10 XP, Cansado resta 20 y Dormido resta 30. Estos tres estados cortan la racha. Al cerrar el día solo cuenta el estado más cansado que alcanzó Nube en cualquier app.\n\nEl saldo puede quedar en negativo. Se conservan tus XP y no se aplican descuentos por días anteriores a la actualización."
+  "versionCode": 17,
+  "versionName": "1.16",
+  "size": 143139,
+  "sha256": "9345833f719cf0c4c8d6e68b490cdd733485227fcb1f40f874b3064d8f3b8c44",
+  "notes": "Mejora la detección de WhatsApp y de las demás apps elegidas al abrirlas desde Minimalist Phone, otros lanzadores o Recientes.\n\nSi una app se abre sin aviso, entra en Bloqueador → Reforzar detección → Abrir ajustes. Permite el acceso a datos de uso para Pausa y mantén activado «En todo el teléfono». Es un refuerzo opcional y local. Android puede mostrar la app un instante.\n\nEn Mis apps verás los intentos externos y las entradas sin aviso. Volver a Inicio desde el aviso no suma aperturas. Se conservan tus ajustes, XP y racha."
 }
