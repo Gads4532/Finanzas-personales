@@ -1,7 +1,7 @@
 {
-  "versionCode": 19,
-  "versionName": "1.18",
-  "size": 159598,
-  "sha256": "8738476e774cd3df90f0865c8a74ba99feb4b32387996331900906aee17f7db8",
-  "notes": "Pausa cubre la pantalla antes de cargar a Nube. Con el icono habitual, Android aún puede mostrar la app un instante. Para ver a Nube antes de iniciar WhatsApp, elige Mis apps → ⋯ junto a WhatsApp → Crear icono y usa ese acceso.\n\n«Volver a Inicio» es más grande. Después de la espera, mantén «Continuar» 5 segundos sin soltar. En Bloqueador → Mis apps → Límite y tiempos puedes ajustar el límite diario, la espera y la pulsación de cada app.\n\nEn «Estados de Nube» elige los rangos de aperturas por app o para todas. En «Mi plan» decide qué harás si abres una app por costumbre. Consulta las fuentes en Bloqueador → ⓘ → Estudios."
+  "versionCode": 20,
+  "versionName": "1.19",
+  "size": 163694,
+  "sha256": "2da3fbaa430d3d8d8e48218a2702e4149bb739e517d7f574108f950f83f1dc31",
+  "notes": "Ahora Nube puede sugerir rangos según tus aperturas. Ve a Bloqueador → Mis apps → Estados de Nube → Calcular rangos.\n\nCon al menos 7 días registrados de los últimos 14, Pausa usa la mediana de aperturas de esa app, sin superar tu límite. Con menos datos, usa el límite como referencia. Todo se calcula en tu teléfono.\n\nRevisa los cinco estados y sus XP. Toca «Usar rangos» para editarlos y «Guardar» para aplicarlos. Tus ajustes actuales se conservan hasta que decidas cambiarlos.\n\nEn «Cómo se mide» encontrarás el cálculo y los estudios sobre atención. Los rangos son metas personales y no miden tu fatiga."
 }
