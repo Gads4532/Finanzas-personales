@@ -1,7 +1,7 @@
 {
-  "versionCode": 18,
-  "versionName": "1.17",
-  "size": 143214,
-  "sha256": "fd15bc8b536033a0dffc7d45a7114af33f59db450451052b42cf0c46f6265da7",
-  "notes": "Ahora puedes activar el bloqueador desde la tarjeta de Nube en la pantalla principal.\n\nSi Android deniega el acceso, toca «¿Acceso denegado?» y «Abrir ficha de Pausa». Si confías en la app y Android ofrece la opción, permite los ajustes restringidos. Vuelve a Pausa y toca «Activar Accesibilidad». En las aplicaciones instaladas de Accesibilidad, activa «Pausa · Bloqueador» y confirma el permiso.\n\nCuando Android conecte el servicio, verás «Conectado». También se corrige un caso en el que una ventana flotante de Minimalist Phone podía ocultar una apertura. No se añaden permisos nuevos."
+  "versionCode": 19,
+  "versionName": "1.18",
+  "size": 159598,
+  "sha256": "8738476e774cd3df90f0865c8a74ba99feb4b32387996331900906aee17f7db8",
+  "notes": "Pausa cubre la pantalla antes de cargar a Nube. Con el icono habitual, Android aún puede mostrar la app un instante. Para ver a Nube antes de iniciar WhatsApp, elige Mis apps → ⋯ junto a WhatsApp → Crear icono y usa ese acceso.\n\n«Volver a Inicio» es más grande. Después de la espera, mantén «Continuar» 5 segundos sin soltar. En Bloqueador → Mis apps → Límite y tiempos puedes ajustar el límite diario, la espera y la pulsación de cada app.\n\nEn «Estados de Nube» elige los rangos de aperturas por app o para todas. En «Mi plan» decide qué harás si abres una app por costumbre. Consulta las fuentes en Bloqueador → ⓘ → Estudios."
 }
