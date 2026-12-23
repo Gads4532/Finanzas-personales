@@ -1,7 +1,7 @@
 {
-  "versionCode": 25,
-  "versionName": "1.24",
-  "size": 176061,
-  "sha256": "ed63f8249212c3f7a05447ef6facf181f92011c6c288c005d20b6b83fd5eecb5",
-  "notes": "Pausa mantiene una sola cubierta opaca al cambiar entre apps protegidas. Los avisos flotantes y las señales atrasadas de Inicio ya no interrumpen la pausa. El refuerzo, si está activado, comprueba antes las aperturas desde el lanzador y las notificaciones.\n\nPara que una app espere tu confirmación antes de abrirse, ve a Bloqueador → Mis apps → Crear icono protegido. Usa el icono con la marca de Pausa o toca el nombre de la app en esa lista.\n\nDesde el icono original, las notificaciones o Recientes, Android puede mostrar contenido antes de avisar a Pausa."
+  "versionCode": 26,
+  "versionName": "1.25",
+  "size": 180157,
+  "sha256": "077f3078e79002b05b3581a8053bff7c5cd8ba2b1bfb0ee9b6e743b9f313479c",
+  "notes": "Nube muestra su estado en una palabra junto a la animación. Los XP, tus límites y el aviso de la próxima bajada se mantienen por separado.\n\nPara usar los iconos habituales de Android y Minimalist Phone, abre Bloqueador y activa «Anticipar al tocar». Pausa compara la etiqueta que envía Inicio con tus apps elegidas en el teléfono, sin guardarla. El toque solo adelanta la cubierta. Las aperturas se cuentan como antes.\n\nDebajo del interruptor verás si el último aviso se activó por el toque o al detectar la app. Si el lanzador omite la etiqueta o avisa tarde, Android podría mostrar contenido un instante."
 }
