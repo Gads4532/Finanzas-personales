@@ -1,7 +1,7 @@
 {
-  "versionCode": 23,
-  "versionName": "1.22",
+  "versionCode": 24,
+  "versionName": "1.23",
   "size": 171965,
-  "sha256": "f99a3816ffafdf571ea3ed42dad06aa89de0c833f9c13e3cc21648957c45d76c",
-  "notes": "Ahora puedes elegir cuánto tiempo mantener pulsado el botón para pausar o reactivar avisos de WhatsApp. Toca «Tiempo de pulsación» debajo del botón y elige de 0 a 60 segundos para cada acción.\n\nDe inicio, mantén 5 segundos para pausar. Para reactivar basta un toque después de la espera que hayas configurado. Selecciona 0 para usar un toque en cualquiera de los dos botones.\n\nSi sueltas antes de tiempo, la pulsación se cancela. Cuando haga falta mantener pulsado, el widget abrirá una confirmación en Pausa. Se conservan el horario, las llamadas y los tiempos del bloqueador."
+  "sha256": "1c9f40ffe3efe053bf8572aa541bf544330bf29c1b1439b97add437b8063d240",
+  "notes": "Pausa te avisa cuando falta una apertura para que Nube baje de estado. En el bloqueador y en «Mis apps» verás a qué estado pasaría y los XP previstos. El aviso se ajusta a los rangos de cada app.\n\nEn WhatsApp y WhatsApp Business el intento actual ya cuenta. Si Nube pasa a Con sueño en la cuarta apertura, verás el aviso en la tercera. En las apps que cuentan al continuar, también aparecerá un mensaje breve cuando quedes a una apertura del cambio."
 }
