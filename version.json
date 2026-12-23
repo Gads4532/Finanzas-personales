@@ -1,7 +1,7 @@
 {
-  "versionCode": 22,
-  "versionName": "1.21",
-  "size": 167790,
-  "sha256": "717c1a7d6ccff5a09268387361955c6aac904ff5e678cc3b9a9a96883ac40ddf",
-  "notes": "«Volver a Inicio» es mucho más grande. «Continuar» conserva tu tiempo de pulsación. Verás los XP junto al estado de Nube.\n\nCada intento detectado de abrir WhatsApp o WhatsApp Business cuenta una vez, aunque vuelvas a Inicio o no aparezca el aviso. Continuar no suma otra apertura. Las demás apps mantienen su conteo anterior.\n\nPausa prepara la pantalla opaca por adelantado. Si activaste Reforzar detección, los toques en el lanzador aceleran las comprobaciones sin leer texto. Android aún puede mostrar contenido antes de avisar a Pausa. Para ver a Nube antes de iniciar WhatsApp, crea y usa su acceso directo desde Mis apps."
+  "versionCode": 23,
+  "versionName": "1.22",
+  "size": 171965,
+  "sha256": "f99a3816ffafdf571ea3ed42dad06aa89de0c833f9c13e3cc21648957c45d76c",
+  "notes": "Ahora puedes elegir cuánto tiempo mantener pulsado el botón para pausar o reactivar avisos de WhatsApp. Toca «Tiempo de pulsación» debajo del botón y elige de 0 a 60 segundos para cada acción.\n\nDe inicio, mantén 5 segundos para pausar. Para reactivar basta un toque después de la espera que hayas configurado. Selecciona 0 para usar un toque en cualquiera de los dos botones.\n\nSi sueltas antes de tiempo, la pulsación se cancela. Cuando haga falta mantener pulsado, el widget abrirá una confirmación en Pausa. Se conservan el horario, las llamadas y los tiempos del bloqueador."
 }
