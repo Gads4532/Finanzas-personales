@@ -1,7 +1,7 @@
 {
-  "versionCode": 27,
-  "versionName": "1.26",
-  "size": 184253,
-  "sha256": "2d1b78377ad074cbf3c59982f474090702973b10668dd322c094e933983c8020",
-  "notes": "Ahora puedes elegir cuánto dura cada sesión. En Bloqueador → Mis apps, toca «Duración por sesión» debajo del nombre de la app. También puedes definir una duración general. Elige entre 1 segundo y 3 horas o deja «Sin límite» como hasta ahora.\n\nCon «En todo el teléfono» activo, verás la duración antes de entrar y un reloj con el tiempo restante mientras usas la app. La espera y la pulsación no consumen tiempo.\n\nCuando se agote, volverá Nube. Puedes ir a Inicio o, si tu límite diario lo permite, renovar con «Continuar» sin sumar otra apertura ni cambiar los XP."
+  "versionCode": 28,
+  "versionName": "1.27",
+  "size": 188349,
+  "sha256": "2d3479887190428650c01f073de8b830baa30b398bafc4f896c209e37496c3ac",
+  "notes": "Corregimos aperturas que podían pasar sin aviso al volver desde Minimalist Phone o al aparecer el teclado. Si Android rechaza la ventana de Nube al entrar o al finalizar una sesión, Pausa vuelve a intentarlo sin duplicar la apertura. La pulsación continúa si mueves un poco el dedo dentro del botón.\n\nPausa intenta reconectar el filtro de WhatsApp cuando Android conserva el permiso. Si la pausa de avisos no se está aplicando, verás «Sin filtro».\n\nToca «Revisar Pausa» en la pantalla principal para comprobar el bloqueador y los avisos. Si Android dejó Accesibilidad activada pero sin conexión, toca «Reconectar bloqueador». Se conservan tus ajustes, tiempos, aperturas y XP."
 }
