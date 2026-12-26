@@ -1,7 +1,7 @@
 {
-  "versionCode": 29,
-  "versionName": "1.28",
-  "size": 192513,
-  "sha256": "3b8400c523acdcef15072f6340bf478b86a165e4a8da72faa3dbdaf5bbec4286",
-  "notes": "Al abrir Pausa, verás qué permisos faltan. Para que Nube aparezca al abrir tus apps, toca «Abrir Accesibilidad», elige «Pausa · Bloqueador» y confirma «Permitir». Para filtrar WhatsApp, toca «Dar acceso a avisos».\n\nCuando vuelvas de Ajustes, Pausa comprobará la conexión. Si ambos servicios están listos, entrarás directamente. También puedes tocar «Entrar en Pausa» para usar solo las funciones que ya activaste.\n\nSi aún no tienes apps en el bloqueador, toca «Elegir apps» en la pantalla principal. Se conservan tus ajustes y tu historial."
+  "versionCode": 30,
+  "versionName": "1.29",
+  "size": 200705,
+  "sha256": "db1abb1d43bf5150823b4ac757749dc76a4037aa53a1bd35a468514535b3b2f3",
+  "notes": "Toca «Escala de grises». Pausa detecta tu versión de Android. En teléfonos compatibles, si falta el acceso a «No molestar» o «Modos», concédelo y vuelve a Pausa. Se activará el modo de grises sin silenciar llamadas ni avisos. Después podrás encenderlo y apagarlo desde la app.\n\nSi tu teléfono no admite ese modo, toca «Corrección de color» y elige «Escala de grises». Puedes usar el atajo de las dos teclas de volumen.\n\nPara omitir los permisos de otras funciones al abrir Pausa, toca «Entrar y no volver a preguntar»."
 }
