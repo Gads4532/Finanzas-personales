@@ -1,7 +1,7 @@
 {
-  "versionCode": 28,
-  "versionName": "1.27",
-  "size": 188349,
-  "sha256": "2d3479887190428650c01f073de8b830baa30b398bafc4f896c209e37496c3ac",
-  "notes": "Corregimos aperturas que podían pasar sin aviso al volver desde Minimalist Phone o al aparecer el teclado. Si Android rechaza la ventana de Nube al entrar o al finalizar una sesión, Pausa vuelve a intentarlo sin duplicar la apertura. La pulsación continúa si mueves un poco el dedo dentro del botón.\n\nPausa intenta reconectar el filtro de WhatsApp cuando Android conserva el permiso. Si la pausa de avisos no se está aplicando, verás «Sin filtro».\n\nToca «Revisar Pausa» en la pantalla principal para comprobar el bloqueador y los avisos. Si Android dejó Accesibilidad activada pero sin conexión, toca «Reconectar bloqueador». Se conservan tus ajustes, tiempos, aperturas y XP."
+  "versionCode": 29,
+  "versionName": "1.28",
+  "size": 192513,
+  "sha256": "3b8400c523acdcef15072f6340bf478b86a165e4a8da72faa3dbdaf5bbec4286",
+  "notes": "Al abrir Pausa, verás qué permisos faltan. Para que Nube aparezca al abrir tus apps, toca «Abrir Accesibilidad», elige «Pausa · Bloqueador» y confirma «Permitir». Para filtrar WhatsApp, toca «Dar acceso a avisos».\n\nCuando vuelvas de Ajustes, Pausa comprobará la conexión. Si ambos servicios están listos, entrarás directamente. También puedes tocar «Entrar en Pausa» para usar solo las funciones que ya activaste.\n\nSi aún no tienes apps en el bloqueador, toca «Elegir apps» en la pantalla principal. Se conservan tus ajustes y tu historial."
 }
