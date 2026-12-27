@@ -1,7 +1,7 @@
 {
-  "versionCode": 30,
-  "versionName": "1.29",
-  "size": 200705,
-  "sha256": "db1abb1d43bf5150823b4ac757749dc76a4037aa53a1bd35a468514535b3b2f3",
-  "notes": "Toca «Escala de grises». Pausa detecta tu versión de Android. En teléfonos compatibles, si falta el acceso a «No molestar» o «Modos», concédelo y vuelve a Pausa. Se activará el modo de grises sin silenciar llamadas ni avisos. Después podrás encenderlo y apagarlo desde la app.\n\nSi tu teléfono no admite ese modo, toca «Corrección de color» y elige «Escala de grises». Puedes usar el atajo de las dos teclas de volumen.\n\nPara omitir los permisos de otras funciones al abrir Pausa, toca «Entrar y no volver a preguntar»."
+  "versionCode": 31,
+  "versionName": "1.30",
+  "size": 209033,
+  "sha256": "0b56ca270c20ef181fa4f36c065773593de32c966284491b9a5dbae0ed5c2bb3",
+  "notes": "En «Horario diario», usa «Añadir intervalo» para elegir varias franjas cada día. Con «Pausar» ocultas los avisos de WhatsApp durante esas horas. Con «Permitir» solo recibes avisos en esas franjas. Las llamadas siguen pasando.\n\nTu horario se conserva. Con el horario activo, «Espera para modificar» protege los cambios incluso entre pausas. Para reducir la espera o quitarla, cumple la cuenta atrás anterior y confirma. Puedes elegir hasta 5 minutos.\n\nLa pantalla indica el próximo cambio y cuánto tiempo al día tendrás avisos. Los intervalos que se cruzan se cuentan una sola vez."
 }
