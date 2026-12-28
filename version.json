@@ -1,7 +1,7 @@
 {
-  "versionCode": 31,
-  "versionName": "1.30",
-  "size": 209033,
-  "sha256": "0b56ca270c20ef181fa4f36c065773593de32c966284491b9a5dbae0ed5c2bb3",
-  "notes": "En «Horario diario», usa «Añadir intervalo» para elegir varias franjas cada día. Con «Pausar» ocultas los avisos de WhatsApp durante esas horas. Con «Permitir» solo recibes avisos en esas franjas. Las llamadas siguen pasando.\n\nTu horario se conserva. Con el horario activo, «Espera para modificar» protege los cambios incluso entre pausas. Para reducir la espera o quitarla, cumple la cuenta atrás anterior y confirma. Puedes elegir hasta 5 minutos.\n\nLa pantalla indica el próximo cambio y cuánto tiempo al día tendrás avisos. Los intervalos que se cruzan se cuentan una sola vez."
+  "versionCode": 32,
+  "versionName": "1.31",
+  "size": 213129,
+  "sha256": "62e8966df854c87df83f5abae9599550a5f1a4d0610ab0546de90e879489d3a1",
+  "notes": "Escala de grises. Si Android acepta el modo, revisa los tres recuadros. Toca «Veo grises» si los ves en gris. Si siguen a color, toca «Veo colores» y luego «Corrección de color» para usar el filtro de Android.\n\nCon «En todo el teléfono» activo, cada sesión con límite de tiempo conserva su hora de fin aunque salgas. Si vuelves antes, entras con el tiempo restante, sin otra espera ni otra apertura.\n\n«Volver a Inicio» responde con un toque incluso durante la espera.\n\nEn Bloqueador → Estilo de pausa, «Tranquilo» muestra un mensaje breve. También puedes elegir «Sin mensajes» o recuperar los avisos y los XP con «Habitual». Se conservan tus horarios, límites e historial."
 }
