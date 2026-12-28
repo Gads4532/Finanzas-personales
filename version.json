@@ -1,7 +1,7 @@
 {
-  "versionCode": 32,
-  "versionName": "1.31",
-  "size": 213129,
-  "sha256": "62e8966df854c87df83f5abae9599550a5f1a4d0610ab0546de90e879489d3a1",
-  "notes": "Escala de grises. Si Android acepta el modo, revisa los tres recuadros. Toca «Veo grises» si los ves en gris. Si siguen a color, toca «Veo colores» y luego «Corrección de color» para usar el filtro de Android.\n\nCon «En todo el teléfono» activo, cada sesión con límite de tiempo conserva su hora de fin aunque salgas. Si vuelves antes, entras con el tiempo restante, sin otra espera ni otra apertura.\n\n«Volver a Inicio» responde con un toque incluso durante la espera.\n\nEn Bloqueador → Estilo de pausa, «Tranquilo» muestra un mensaje breve. También puedes elegir «Sin mensajes» o recuperar los avisos y los XP con «Habitual». Se conservan tus horarios, límites e historial."
+  "versionCode": 33,
+  "versionName": "1.32",
+  "size": 225417,
+  "sha256": "c6b7d5e59ffac2f30bc8137227a1827eb25d5b1be05f794ca5ca5e81b8ee9735",
+  "notes": "En Inicio, toca «Activar» en Modo Enfoque para combinar el bloqueador y los grises. Si falta un permiso, verás qué hacer. Si Android solo confirma su modo, comprueba los tres recuadros antes de indicar que ves grises.\n\nEn «Apps y reglas» puedes añadir apps solo para Enfoque. En «Al abrir» decide si quieres esperar y poder entrar o bloquear la entrada durante el modo. Ajusta la duración de sesión, el límite, la espera, la pulsación y los estados de Nube.\n\nCada sesión conserva su hora de fin aunque salgas y vuelvas. Toca «Salir» para recuperar el bloqueo habitual. Pausa solo revierte los grises que activó Enfoque. Si Android no confirma el apagado, toca «Restaurar».\n\nSe conservan tus intervalos de avisos de WhatsApp y la espera para modificar el horario."
 }
