@@ -1,7 +1,7 @@
 {
-  "versionCode": 33,
-  "versionName": "1.32",
-  "size": 225417,
-  "sha256": "c6b7d5e59ffac2f30bc8137227a1827eb25d5b1be05f794ca5ca5e81b8ee9735",
-  "notes": "En Inicio, toca «Activar» en Modo Enfoque para combinar el bloqueador y los grises. Si falta un permiso, verás qué hacer. Si Android solo confirma su modo, comprueba los tres recuadros antes de indicar que ves grises.\n\nEn «Apps y reglas» puedes añadir apps solo para Enfoque. En «Al abrir» decide si quieres esperar y poder entrar o bloquear la entrada durante el modo. Ajusta la duración de sesión, el límite, la espera, la pulsación y los estados de Nube.\n\nCada sesión conserva su hora de fin aunque salgas y vuelvas. Toca «Salir» para recuperar el bloqueo habitual. Pausa solo revierte los grises que activó Enfoque. Si Android no confirma el apagado, toca «Restaurar».\n\nSe conservan tus intervalos de avisos de WhatsApp y la espera para modificar el horario."
+  "versionCode": 34,
+  "versionName": "1.33",
+  "size": 229665,
+  "sha256": "551f1d378a1af19248d517384f3e87c30973ef4b240ef17ae914f1eec7789fec",
+  "notes": "Antes de escribir en WhatsApp y WhatsApp Business\n\nEn cada nueva intervención, escribe a quién quieres escribirle, responde si de verdad importa y explica el motivo. «No, volver» te lleva a Inicio al instante. Si eliges «Sí, importa», completa ambos campos y mantén pulsado «Continuar» al terminar la espera.\n\nPuedes responder durante la cuenta atrás. Las llamadas reconocidas siguen pasando y puedes volver a una sesión con tiempo restante sin repetir las preguntas.\n\n«Antes de escribir» viene activado en Bloqueador → Mis apps para cada WhatsApp que hayas añadido. Funciona también en los accesos directos de Pausa. Pausa descarta las respuestas al cerrar el aviso. No pide acceso a contactos ni envía el texto a WhatsApp."
 }
