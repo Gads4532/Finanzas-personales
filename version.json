@@ -1,7 +1,7 @@
 {
-  "versionCode": 34,
-  "versionName": "1.33",
-  "size": 229665,
-  "sha256": "551f1d378a1af19248d517384f3e87c30973ef4b240ef17ae914f1eec7789fec",
-  "notes": "Antes de escribir en WhatsApp y WhatsApp Business\n\nEn cada nueva intervención, escribe a quién quieres escribirle, responde si de verdad importa y explica el motivo. «No, volver» te lleva a Inicio al instante. Si eliges «Sí, importa», completa ambos campos y mantén pulsado «Continuar» al terminar la espera.\n\nPuedes responder durante la cuenta atrás. Las llamadas reconocidas siguen pasando y puedes volver a una sesión con tiempo restante sin repetir las preguntas.\n\n«Antes de escribir» viene activado en Bloqueador → Mis apps para cada WhatsApp que hayas añadido. Funciona también en los accesos directos de Pausa. Pausa descarta las respuestas al cerrar el aviso. No pide acceso a contactos ni envía el texto a WhatsApp."
+  "versionCode": 35,
+  "versionName": "1.34",
+  "size": 237857,
+  "sha256": "a88243d2670bde7e20e0193b5bd7b80f4a3015f734004fe2d12a552cd9d239ca",
+  "notes": "Nube más grande y respuestas privadas\n\nEn WhatsApp y WhatsApp Business, «Antes de escribir» pregunta «¿Por qué quieres escribirle?». «No, volver» confirma tu respuesta al instante. Si eliges «Sí, importa», se guarda al completar «Continuar». «Volver a Inicio» descarta el borrador. Cada intervención empieza en blanco.\n\nConsulta y borra tus respuestas en Bloqueador → Respuestas. Solo se guardan en este teléfono. Puedes borrar una o todas sin cambiar tus estadísticas ni tus ajustes.\n\nNube conserva sus cinco animaciones y se adapta al espacio de la pantalla, tanto en «En todo el teléfono» como en los accesos directos."
 }
