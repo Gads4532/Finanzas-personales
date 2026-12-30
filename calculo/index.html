@@ -311,7 +311,7 @@ nav.tabs{background:var(--surface);border-top:1px solid var(--hair);padding-top:
 nav.tabs button{padding:7px 3px;font-weight:550;gap:4px;color:var(--ink2)}
 nav.tabs button[aria-current=page]{color:var(--royal);font-weight:720}
 nav.tabs button[aria-current=page] svg{stroke-width:2.2}
-.brandRow,.cuLogo,.xpBadge,.accountLink,.courseTabs,.primary,.alt,.routeHeading,.roundTop,.accountMenu,.pathMeter,.answerLine,.work-hud,.nextActions{display:flex;align-items:center}
+.brandRow,.cuLogo,.xpBadge,.accountLink,.courseTabs,.primary,.alt,.routeHeading,.roundTop,.pathMeter,.answerLine,.work-hud,.nextActions{display:flex;align-items:center}
 .brandRow,.roundTop,.routeHeading,.pathMeter,.work-hud{justify-content:space-between}
 .brandRow{gap:10px;min-height:44px;margin-bottom:18px}
 .cuLogo{gap:9px;font-size:1.37rem;font-weight:780;letter-spacing:-.055em;margin-right:auto}
@@ -390,8 +390,9 @@ nav.tabs button[aria-current=page] svg{stroke-width:2.2}
 .workshop-options label{font-size:.9rem;color:var(--ink2);min-width:0}
 .workshop-options select,.workshop-modes button{font-size:1rem;background:var(--surface);color:var(--ink1);line-height:1.42}
 #workLessons{margin:16px auto}
-.accountMenu{margin-top:20px;width:100%;gap:16px;text-align:left}
-.accountMenu>span{flex:1;display:grid}
+.accountMenu{display:grid;grid-template-columns:23px minmax(0,1fr) 18px;align-items:center;gap:12px;margin-top:20px;padding:16px;width:100%;text-align:left}
+.accountMenu>.chev{width:18px;height:18px;color:var(--ink2)}
+.accountMenu>span{display:grid;min-width:0;gap:2px;line-height:1.4;overflow-wrap:break-word}
 .accountMenu>span>span{color:var(--ink2);font-size:.9rem}
 .accountCard{display:grid;gap:12px;margin:24px 0 16px;overflow-wrap:anywhere}
 .accountCard h2{margin:0;color:var(--ink1);letter-spacing:-.02em;font-size:1.24rem;text-transform:none}
@@ -632,7 +633,7 @@ ${m}`}var Bt=A(()=>{});function Vt({error:i,options:e}){var t,r,s;let{publicKey:
 </script>
 <script>
 'use strict';
-const APP_VERSION = '3.0.0'; // súbela en cada cambio: así los teléfonos detectan la versión nueva
+const APP_VERSION = '3.0.1'; // súbela en cada cambio: así los teléfonos detectan la versión nueva
 /* ================= Utilidades ================= */
 const $ = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);

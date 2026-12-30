@@ -1,5 +1,5 @@
 // Cuanti. Red primero, copia local para abrir sin conexión.
-const CACHE = 'cuanti-v3.0.0';
+const CACHE = 'cuanti-v3.0.1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-512.png'];
 const ASSETS = new Set(CORE.map(path => new URL(path, self.registration.scope).href));
 self.addEventListener('install', e => {
