@@ -1,9 +1,35 @@
-# Cuanti
+# Cuanti 3.0
 
-Entrenador de razonamiento cuantitativo. Un solo archivo (`index.html`), sin dependencias,
-funciona sin conexión y guarda el progreso en el teléfono.
+[Practicar en Cuanti](https://gads4532.github.io/Finanzas-personales/calculo/)
 
-**Pista principal: Razonar.** Situaciones reales con una conclusión. En cada una se responde en
+La **Ruta de cálculo** tiene 30 unidades y 268 temas. Empieza con cantidades, operaciones y fracciones. Después trabaja propiedades, factorización, ecuaciones, trigonometría, funciones, límites, derivadas, integrales y series. Las unidades avanzadas incluyen varias variables, campos vectoriales, ecuaciones diferenciales, Laplace y Fourier.
+
+Resuelve un ejercicio o elige **No sé cómo empezar**. Cuanti muestra el resultado, los pasos y la propiedad que los justifica. Luego ofrece otro ejercicio del mismo tema. Con dos aciertos seguidos queda completado. El botón **Continuar** te lleva al primer tema pendiente de la ruta. Siempre puedes buscar y elegir otro tema.
+
+En respuestas numéricas puedes usar punto, coma o una fracción como `3/4`. Tienes botones para el signo y las fracciones, además de una pizarra táctil. En las preguntas de selección elige la opción que satisface todas las condiciones.
+
+## Cuenta y progreso
+
+Puedes practicar sin cuenta. Tus avances quedan en el almacenamiento local del navegador o la app. Si borras ese almacenamiento perderás los datos que solo existan allí.
+
+En **Cuenta → Crear cuenta**, confirma tu correo y vuelve a Cuanti para iniciar sesión. El servicio de correo predeterminado de Supabase admite únicamente direcciones del equipo del proyecto. El registro para otras direcciones requiere configurar un proveedor SMTP.
+
+Al iniciar sesión se sincronizan los avances con el proyecto Cuanti de Supabase. **Combinar mi progreso** incorpora el historial previo sin cuenta desde este dispositivo con tu confirmación. Las marcas se conservan por máximo al combinar. Las nuevas prácticas sin conexión se sincronizan al volver a tener red. Espera a ver **Guardado en la nube** antes de borrar datos locales o cambiar de dispositivo.
+
+La app utiliza el SDK de autenticación de Supabase integrado en `index.html`. La clave publicada es la de cliente. Las políticas de la tabla `cuanti_progress` limitan el acceso a la cuenta autenticada. La aplicación guarda una copia local por perfil para recuperar cambios pendientes. En **Más → Tus datos y archivo** puedes copiar el progreso del perfil activo. El reinicio de una cuenta afecta al resto de sus dispositivos cuando se sincronizan.
+
+## Práctica libre
+
+Elige el área, el tema y la dificultad inicial, difícil o experta. Puedes mezclar temas y usar cuatro modalidades.
+
+- **Práctica libre** permite resolver ejercicios hasta terminar la ronda.
+- **Contrarreloj** da 90 segundos para conseguir puntos.
+- **Precisión** propone cinco ejercicios y premia los aciertos consecutivos.
+- **Detecta el error** presenta cinco soluciones para juzgar y explica cada respuesta.
+
+Los XP se guardan al responder. Al terminar la ronda se registra la mejor puntuación por modo, tema y dificultad.
+
+**Razonar.** Situaciones reales con una conclusión. En cada una se responde en
 dos capas (¿se sostiene? y ¿qué regla está en juego?) y se declara la confianza (50/65/80/95%).
 La regla vale 75 puntos y la conclusión 25. La confianza se puntúa con Brier y alimenta una
 curva propia de calibración. Cada corrección nombra la regla, explica en tres líneas por qué
@@ -30,7 +56,7 @@ La versión 2 migra los datos anteriores sin borrar nada: guarda una copia ínte
 (`cuanti.backup.v1`) y archiva lo que ya no encaja (estadísticas de Series, la marca del
 Desafío total que incluía series).
 
-Web: https://gads4532.github.io/Finanzas-personales/calculo/ (se instala desde Chrome).
+Puedes instalar la versión web desde Chrome.
 
 ## Actualización automática
 
@@ -41,7 +67,7 @@ sin reinstalar nada:
   recarga sola (si hay una sesión en curso, espera a que termine). El progreso no se toca.
 - **APK**: abre la versión publicada en Pages y guarda una copia de cada archivo. Sin
   internet usa la última copia descargada; en el primer arranque sin red, la que trae el
-  APK. Siempre se sirve desde la misma dirección, así que el progreso es uno solo.
+  APK. El APK y Chrome mantienen almacenamientos locales separados. Para compartir el avance, inicia sesión con la misma cuenta en ambos.
 
 Regla: **sube `APP_VERSION`** en `index.html` (y `CACHE` en `sw.js`) en cada cambio; así
 es como los teléfonos notan que hay versión nueva. Reinstalar el APK solo hace falta si
@@ -56,7 +82,7 @@ la compila en cada cambio de `calculo/`:
    `Cuanti-apk` (un .zip con el APK). En el teléfono, ábrelo y permite «instalar apps de
    origen desconocido».
 2. Sin secretos, el APK es **de prueba** (firma de depuración que cambia en cada
-   ejecución): para actualizar hay que desinstalar antes y se pierde el progreso.
+   ejecución): una nueva firma de prueba no puede sustituir la instalación anterior. Las actualizaciones del contenido llegan por internet. Conserva la app instalada para mantener tus datos locales.
 3. Para un APK con firma fija (que actualiza encima, sin perder datos), crea la clave
    **en tu portátil**, nunca en el repo:
 

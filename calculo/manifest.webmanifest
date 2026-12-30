@@ -1,7 +1,7 @@
 {
   "name": "Cuanti",
   "short_name": "Cuanti",
-  "description": "Entrenador de cálculo mental para desarrollar la capacidad cuantitativa.",
+  "description": "Practica matemáticas desde cero hasta cálculo avanzado.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
