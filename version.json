@@ -1,13 +1,13 @@
 {
-  "versionCode": 5,
-  "versionName": "1.4.0",
+  "versionCode": 6,
+  "versionName": "1.5.0",
   "packageName": "io.github.gads4532.esencial",
-  "size": 119857,
-  "sha256": "fb9122cf9b3bbc313995cbe3ac37c3ecdd7acbbddfe1b462c940af8f5e1b9ca5",
+  "size": 132149,
+  "sha256": "5951147926fb65176d74d13ce7fa0dc70953effb2267d9b1219f3e1ce2b17267",
   "extension": {
     "file": "Esencial-Extension.zip",
-    "version": "1.4.0",
-    "size": 42385,
-    "sha256": "1fcd92b9cb9caf5010597276ea9f24cd45d379420f9dd19678ad5b8fd6ec0f97"
+    "version": "1.5.0",
+    "size": 42645,
+    "sha256": "ba14666ccf55a65e1c4fb6ef610fed4ec4d67f856386ddc3e43837b80b0b59e0"
   }
 }
