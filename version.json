@@ -1,0 +1,13 @@
+{
+  "versionCode": 1,
+  "versionName": "1.0.0",
+  "packageName": "io.github.gads4532.esencial",
+  "size": 86948,
+  "sha256": "88483c0bdd54e3d1b0f1d94b2693d26998eb151c58ec0c6348c1731cac962026",
+  "extension": {
+    "file": "Esencial-Extension.zip",
+    "version": "1.0.0",
+    "size": 31520,
+    "sha256": "3f1f6c633fa635a70389d6db814b4489fb0f95fc00dd0350d56a0a47676f5048"
+  }
+}
