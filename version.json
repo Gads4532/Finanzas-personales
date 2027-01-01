@@ -1,7 +1,7 @@
 {
-  "versionCode": 12,
-  "versionName": "1.3.8",
+  "versionCode": 13,
+  "versionName": "1.3.9",
   "packageName": "io.github.gads4532.lockin",
-  "sha256": "e5e60cbfd508ad5a08a7016d502182952876a9c38d62c148be8aa2a636c83ec5",
-  "size": 10835357
+  "sha256": "2c035271c8ac13feb2bd339390d0af8d00477c37fc7e012b45faf9d38cb42121",
+  "size": 10839453
 }
